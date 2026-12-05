@@ -23,6 +23,10 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **MPC touch-screen UI from the Panel (000273, Epic 17).** The MPC plugin folder gets its
+  `Plugin Skins` (tabs of controls + Q-Link knob assignments) generated from the patch's Panel,
+  one module per bank of four Q-Links, in the exact format of the MPC Plugin SDK's generator.
+
 - **MPC builds for both CPU families (000272, Epic 17).** The MPC plugin is cross-built for the
   32-bit (MPC One / Live / X) and 64-bit MPCs, checked with the MPC Plugin SDK's validator in CI,
   and the release attaches both libraries (`SecLab-<version>-MPC-templates.zip`) for the upcoming
