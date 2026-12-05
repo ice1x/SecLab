@@ -58,7 +58,7 @@ Generated from `seclab_engine::minitaur_patch()`. Graph (node id → kind, with 
 | 7 | `ladder` | cutoff 200, res 0.6, amount_oct 4.0 | filter |
 | 8 | `adsr` | A .005 D .15 S .3 R .2 | filter EG |
 | 9 | `adsr` | A .005 D .10 S .8 R .2 | amp EG |
-| 10 | `vca` | bias 0.0, amount 1.0 | note-gated amp |
+| 10 | `vca` | bias 0.0, amount 0.7 | note-gated amp; a held note peaks about −3 dBFS (000279) |
 | 11 | `lfo` | tri, ~5 Hz | modulation source |
 | 12 | `cv-attenuvert` | depth 0.0 | VCF LFO AMOUNT → cutoff depth (off) |
 | 13 | `cv-add` | — | sum filter EG + LFO into cutoff |

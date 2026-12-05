@@ -80,6 +80,14 @@ Two independent version numbers matter in this project:
 
 ### Fixed
 
+- **Factory patches no longer play above full scale (000279).** Played the way the MPC SDK's
+  `host_sim` plays an instrument (a note, a four-note chord, a kick + snare + hat hit), 23 of
+  the 50 factory patches peaked at or over 0 dBFS — the MS-20 at +11 dBFS, the Juno-60 chord at
+  +5.5, the Minitaur default at +0.1. Each loud patch is turned down at its existing output stage
+  (a `gain`, or a VCA's level) to about −3 dBFS at its worst; `auto_pan` and `auto_wah` get an
+  output `gain`. Only levels change, not the sound. A new test keeps every factory patch under
+  −1 dBFS. Saved projects are not touched.
+
 - **No heap allocation on the first note (macOS).** The polyphonic voice allocator's lock
   allocated on the audio thread the first time a note played; it is now set up when the patch
   is built.

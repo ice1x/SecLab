@@ -240,7 +240,9 @@ pub fn minitaur_patch(registry: &Registry) -> ProjectDoc {
     doc.set_node_values(lfo, vec![3.0, 0.0, 5.0, 120.0, 2.0]); // triangle ~5 Hz
     doc.set_node_values(cv_depth, vec![0.0, 0.0]); // VCF LFO AMOUNT: cutoff depth OFF (clean bass)
     doc.set_node_values(pitch_depth, vec![0.0, 0.0]); // VCO LFO AMOUNT: pitch depth OFF (no vibrato)
-    doc.set_node_values(vca, vec![0.0, 1.0]); // bias 0 → silent at rest
+                                                      // bias 0 → silent at rest; amount 0.7 → a held note peaks about −3 dBFS (at 1.0 the two
+                                                      // VCOs through the resonant ladder peak just over full scale — 000279).
+    doc.set_node_values(vca, vec![0.0, 0.7]);
 
     // Hide each VCO's `base_hz` (param index 1) from the panel. `base_hz` is a resting-only
     // fallback — the frequency the oscillator holds when NO note is playing; a note-gated

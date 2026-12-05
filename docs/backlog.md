@@ -1202,13 +1202,22 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   limits (sliders only, > 6 tabs, unmeasured 32-bit CPU, loud factory patches, no MIDI to
   effects) and troubleshooting — all from the SDK's docs, marked experimental / not yet on
   hardware; README feature line, download row and getting-started link
-- [ ] 000279 — **Minitaur default patch peaks above 0 dBFS** — the SDK's `host_sim` reports ~+0.1–0.3
+- [x] 000279 — **Minitaur default patch peaks above 0 dBFS** — the SDK's `host_sim` reports ~+0.1–0.3
   dBFS peaks (4–10 samples over 1.0 in 2 s) on a single held note of the default patch at every
   block size; the same patch plays in the CLAP. Trim the output level in `minitaur_patch()` (and
   regenerate `examples/minitaur.ron`) so a held note stays under full scale — the MPC mixes
   plugins into its own bus, where hot plugin output clips first. Also seen by `host_sim`:
   `examples/juno60.ron` peaks ~+5.5 dBFS on a 4-note chord, `examples/first_synth.ron` above
   0 dBFS on one note — review factory-patch output levels / polyphonic headroom together 🧪
+  **Done:** `crates/seclab-mpc/tests/factory_levels.rs` plays every factory patch through the
+  MPC plugin's own path (`instantiate` → `process`) the way `host_sim` does — velocity 100, on at
+  0.1 s, off at 1.2 s, 44.1 kHz — as a note (60), the CI chord (48/55/60/64) and a drum hit
+  (36/38/42), and requires every peak ≤ −1 dBFS and no patch silent on all three. 23 patches
+  were at or over 0 dBFS (MS-20 +11, metallic_shift +6.9, auto_wah +6.5, tremolo +6.0,
+  first_synth +5.8, Juno-60 chord +5.5, delay +4.4, …, Minitaur +0.1, drumkit +0.4 on a joint
+  hit). Each was scaled at its existing linear output stage (`gain`, or a VCA's bias/amount —
+  the Juno-60's four voice VCAs together) to ≈ −3 dBFS at its worst; `auto_pan` / `auto_wah`
+  had none and got an output `gain`. `minitaur_patch()` VCA amount 1.0 → 0.7, RON regenerated
 - [ ] 000280 — **Knob / fader / switch skins** — render or ship a film-strip image kit (the SDK's
   `make_ui_kit.py` output, MIT) and emit `knob` / `fader` / `switch` controls from the Panel's
   per-control widget kind; discrete parameters (waveform, mode) as switches / menus with
