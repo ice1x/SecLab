@@ -1,6 +1,6 @@
 //! Every factory patch exports a usable MPC touch UI: at most 32 tabs, every host parameter on
-//! exactly one control and one Q-Link, every handle in range (the checks the SDK's validate.py
-//! runs, here over all of `examples/`).
+//! exactly one control and one Q-Link, every handle in range, every referenced image present (the
+//! checks the SDK's validate.py runs, here over all of `examples/`).
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -67,8 +67,41 @@ fn every_factory_patch_gets_a_complete_in_range_touch_ui() {
             }
         }
         assert_eq!(on_knobs.len(), table.len(), "{}", path.display());
+
+        // Every image the skin draws with (film strips) is in Plugin Skins/ — validate.py's
+        // "references image … which is not in Plugin Skins/" check.
+        let mut images = HashSet::new();
+        collect_images(&tui, &mut images);
+        for image in &images {
+            assert!(
+                folder.join(SKINS_DIR).join(image).is_file(),
+                "{}: {image} missing",
+                path.display()
+            );
+        }
         checked += 1;
     }
     let _ = std::fs::remove_dir_all(&out);
     assert!(checked > 20, "the factory patches were checked ({checked})");
+}
+
+/// Every `filmStrip` / `image` / `onImage` / `offImage` value in a TUI.json (validate.py's set).
+fn collect_images(value: &serde_json::Value, out: &mut HashSet<String>) {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (key, v) in map {
+                if let (true, Some(text)) = (
+                    matches!(key.as_str(), "filmStrip" | "image" | "onImage" | "offImage"),
+                    v.as_str(),
+                ) {
+                    if !text.is_empty() {
+                        out.insert(text.to_owned());
+                    }
+                }
+                collect_images(v, out);
+            }
+        }
+        serde_json::Value::Array(items) => items.iter().for_each(|v| collect_images(v, out)),
+        _ => {}
+    }
 }

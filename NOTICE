@@ -40,6 +40,9 @@ The MPC plugin (crates/seclab-mpc) speaks the VST 2.4 binary interface as
 described by inMusic's MPC Plugin SDK; no Steinberg code is used. Its skin
 generator (crates/seclab-mpc/src/skins.rs) is a port of the SDK's
 tools/gen_ui.py, and the CI checks run the SDK's host_sim and validate.py.
+The knob and fader images in crates/seclab-mpc/ui-kit/mpc-red/ are the SDK's
+pre-rendered "mpc-red" UI kit (ui-kit/mpc-red/, drawn by tools/make_ui_kit.py),
+copied unchanged into exported MPC plugins.
 The MPC Plugin SDK is licensed as follows:
 
   MIT License

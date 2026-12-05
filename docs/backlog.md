@@ -1218,10 +1218,27 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   hit). Each was scaled at its existing linear output stage (`gain`, or a VCA's bias/amount —
   the Juno-60's four voice VCAs together) to ≈ −3 dBFS at its worst; `auto_pan` / `auto_wah`
   had none and got an output `gain`. `minitaur_patch()` VCA amount 1.0 → 0.7, RON regenerated
-- [ ] 000280 — **Knob / fader / switch skins** — render or ship a film-strip image kit (the SDK's
+- [x] 000280 — **Knob / fader / switch skins** — render or ship a film-strip image kit (the SDK's
   `make_ui_kit.py` output, MIT) and emit `knob` / `fader` / `switch` controls from the Panel's
   per-control widget kind; discrete parameters (waveform, mode) as switches / menus with
   `replacementStrings` labels. Check on the device (000277) 🧪
+  **Done (knobs / faders; switches split out to 000281):** `seclab_mpc::skins::panel_looks`
+  draws each host parameter the way the Panel does — the inspector's control type, default
+  `seclab_project::default_widget_label` (now shared with the editor: fader for envelope
+  segments, knob otherwise); a Panel slider stays the MPC's generic slider; a range symmetric
+  about zero is centre-zero. Port of `gen_ui.py`'s kit components (`knobUni/Bi` 90-px film strip,
+  `faderUni/Bi` 248-px horizontal strip, first-use definition order); the SDK's pre-rendered
+  `mpc-red` `knob_*` / `fader_h_*` PNGs ship in `crates/seclab-mpc/ui-kit/` (MIT, NOTICE) and are
+  copied into `Plugin Skins/` as used (the plugin binary itself carries none). Golden: the
+  Juno-60 Panel through `gen_ui.py` (kit widgets, explicit polarity) is byte-identical; CI also
+  `cmp`s the shipped PNGs with the SDK's and with what `make_ui_kit.py` renders. Not yet seen
+  on the device (000277)
+- [ ] 000281 — **Switches and menus for discrete parameters** — give the registry's stepped
+  parameters (waveform, filter kind, mode, sync, voice) their choice names, show them as the
+  VST display text (so `host_sim` / `gen_ui.py` see `choice` / `bool` kinds and the MPC shows
+  `Saw`, not `1.000`), and draw a Panel switch as the kit's toggle (bool) or 2–4-way segment
+  buttons, a longer list as a knob with the menu overlay; `replacementStrings` for every discrete
+  parameter. Golden against `gen_ui.py` as for 000280 🧪
 
 **Maintaining the list:** mark `[x]` when done, do not reuse numbers; add new tasks at
 the end with a new global number (000182, …); split a large task into 🧩 subtasks with

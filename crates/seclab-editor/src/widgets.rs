@@ -58,25 +58,16 @@ impl WidgetKind {
     }
 }
 
-/// Widget a freshly added parameter gets. Envelope segments default to a **fader** — an
-/// attack/decay/sustain/release stack reads far more naturally as faders than as dials, which
-/// is how hardware and most soft-synths draw them. Everything else defaults to a **knob**, a
-/// predictable choice that never misreads a continuous range as an enum (only the registry truly
-/// knows which parameters are discrete). Users retype any of it per parameter.
+/// Widget a freshly added parameter gets: [`seclab_project::default_widget_label`] — a
+/// **fader** for an envelope segment (attack/decay/release/sustain, which read far more naturally
+/// as a fader stack, as on hardware), a **knob** for everything else (a predictable choice that
+/// never misreads a continuous range as an enum; only the registry truly knows which parameters
+/// are discrete). The rule lives in the format crate so exports that mirror the Panel (the MPC
+/// skins) draw the same controls. Users retype any of it per parameter.
 #[must_use]
 pub fn default_widget(param: &Parameter) -> WidgetKind {
-    if is_envelope_param(&param.name) {
-        WidgetKind::Fader
-    } else {
-        WidgetKind::Knob
-    }
-}
-
-/// Whether a parameter name reads as an envelope segment (a `*_s` time — attack/decay/release —
-/// or the `sustain` level), so it should default to a fader.
-#[must_use]
-fn is_envelope_param(name: &str) -> bool {
-    name.ends_with("_s") || name == "sustain"
+    WidgetKind::from_label(seclab_project::default_widget_label(&param.name))
+        .unwrap_or(WidgetKind::Knob)
 }
 
 /// Log-scale endpoints (base-10) for a `param` whose range starts at or above zero: the low end is
