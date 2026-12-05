@@ -23,6 +23,9 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **"SecLab on the Akai MPC" guide (000278, Epic 17).** `docs/mpc.md`: what the MPC needs,
+  exporting, how the Panel becomes the MPC's pages and knobs, current limits, troubleshooting.
+
 - **Export for MPC (000276, Epic 17).** The Export dialog has an "Akai MPC" option: name the
   patch, pick the MPC's drive and the folder holding the MPC templates (from the release's
   `SecLab-<version>-MPC-templates.zip`), and it writes a ready plugin folder into
