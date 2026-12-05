@@ -23,6 +23,13 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **Akai MPC plugin core (000268, Epic 17).** New `seclab-mpc` crate: a `cdylib` speaking the
+  VST 2.4 binary interface the standalone Akai MPC loads (inMusic MPC Plugin SDK), over the same
+  engine as the CLAP. Sample-accurate MIDI, any host block size, effect patches (`audio-in`) take
+  host audio in place, parameters and project state survive reloads. Passes the SDK's host
+  simulator. Not yet packaged for the MPC: loading a patch from the plugin folder, ARM builds and
+  "Export for MPC" are the next Epic 17 tasks.
+
 - **UI tour GIF in the README (000089).** `cargo xtask readme-tour` opens six factory patches
   (Panel and Blocks views) in the standalone's self-screenshot mode and encodes them into a
   looping `docs/images/tour.gif`. It is reproducible and needs no screen recording. The README's

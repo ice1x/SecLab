@@ -1,0 +1,26 @@
+[package]
+name = "seclab-mpc"
+description = "SecLab patches as plugins for standalone Akai MPC hardware (VST 2.4 binary interface)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+# `cdylib` is the plugin binary the MPC loads (`VSTPluginMain`); `rlib` lets the unit and
+# integration tests drive the same code in-process.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Only the host-framework-free engine crates: everything here must cross-compile to ARM Linux
+# (`armv7-unknown-linux-gnueabihf`, `aarch64-unknown-linux-gnu`) with no system libraries
+# beyond libc/libm/libpthread/libdl/libgcc_s.
+[dependencies]
+seclab-core.workspace = true
+seclab-nodes.workspace = true
+seclab-runtime.workspace = true
+seclab-project.workspace = true
+seclab-engine.workspace = true
+
+[lints]
+workspace = true

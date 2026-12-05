@@ -12,6 +12,7 @@ members = [
     "crates/seclab-ai",
     "crates/seclab-library",
     "crates/seclab-export",
+    "crates/seclab-mpc",
     "xtask",
 ]
 
