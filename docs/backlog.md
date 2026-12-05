@@ -1099,11 +1099,23 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   0 failures (load sequence, prepare + param-0 nudge, blocks 32/512, 200-call parameter sweep,
   chunk round trip byte-identical, all-notes-off silence, no NaN/denormals, 0.2 % CPU on desktop);
   its 3 warnings are the default Minitaur patch peaking ~+0.2 dBFS (000279) 🧪
-- [ ] 000269 — 🧩 **Patch + identity from the plugin folder** — locate the folder that holds
+- [x] 000269 — 🧩 **Patch + identity from the plugin folder** — locate the folder that holds
   `plugin.json` from the library's own path (`/proc/self/maps` / `dladdr`; `MPC_PLUGIN_FOLDER` in
   tests), read `Content/patch.ron`; report exactly the `name` / `manufacturer` / `uid` that
   `plugin.json` declares (the MPC matches skins and projects by them). Missing/broken patch → a
   built-in default, never a crash 🧪
+  **Done:** `seclab_mpc::folder` — the patch file is `Content/patch.vbp` (RON; same name as the
+  CLAP export's `PATCH_FILE`). `plugin.json` gives name / manufacturer / uid (fourcc, `0x` hex,
+  decimal string or number, as the SDK accepts) / version; `isInstrument` or `kind` is read but the
+  patch decides effect vs instrument (`audio-in`), a mismatch is reported. Missing folder → the
+  built-in identity + patch; broken manifest → built-in identity; missing/broken/non-compiling
+  patch → the built-in patch under the folder's identity; problems go to stderr. Unit tests
+  (manifest forms, `/proc/self/maps` parsing incl. spaces / `(deleted)`, every fallback) + an
+  integration test through `VSTPluginMain`. **Verified with `host_sim`** loading the macOS build from
+  a real `VST2 Plugins/Acme - VST - Bass One/` layout (found via `dladdr`, no env var): reports
+  "Bass One" by "Acme", uid `AcB1`, version 1200, 12 params — PASS, 17 checks, 0 failures; its 4
+  warnings are `examples/first_synth.ron` itself (VCA `bias` 1 → sounds with no note, as
+  `docs/first-plugin.md` notes, and peaks above 0 dBFS on a note)
 - [ ] 000270 — 🧩 **Parameter model** — the exported patch's panel controls become a fixed VST2
   parameter list with stable ids (names ≤ 12 chars, value text ≤ 8); chunk = values by id, so a
   re-export with added/reordered controls still loads old MPC projects; tolerate the host's
