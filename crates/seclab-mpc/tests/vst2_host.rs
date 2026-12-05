@@ -425,3 +425,39 @@ fn string_to_parameter_sets_the_plain_value() {
     );
     p.close();
 }
+
+#[test]
+fn the_mpc_sees_the_panel_controls_by_short_unique_names() {
+    let registry = seclab_nodes::Registry::with_builtins();
+    let doc = seclab_engine::default_patch(&registry);
+    let mappings = seclab_project::build_mappings(&doc, |k| {
+        registry.get(k).map(|d| d.params()).unwrap_or_default()
+    });
+    let shown = mappings
+        .iter()
+        .filter(|m| !doc.node_panel_hidden(m.node).contains(&m.index))
+        .count();
+    assert!(
+        shown < mappings.len(),
+        "the default patch hides some controls"
+    );
+
+    let plugin = Plugin::load();
+    assert_eq!(
+        usize::try_from(plugin.effect().num_params).unwrap(),
+        shown,
+        "only the controls shown on the panel are host parameters"
+    );
+    let names: Vec<String> = (0..plugin.effect().num_params)
+        .map(|i| plugin.string(op::GET_PARAM_NAME, i))
+        .collect();
+    for name in &names {
+        assert!(
+            !name.is_empty() && name.chars().count() <= 12,
+            "{name:?} fits the MPC screen"
+        );
+    }
+    let unique: std::collections::HashSet<_> = names.iter().collect();
+    assert_eq!(unique.len(), names.len(), "{names:?}");
+    plugin.close();
+}
