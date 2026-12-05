@@ -1,53 +1,40 @@
 #!/usr/bin/env bash
-# Checks the cross-built MPC libraries with the MPC Plugin SDK's `validate.py` (inMusic, MIT):
-# ELF class/machine, ET_DYN, only allowed DT_NEEDED libraries, GLIBC symbol versions ≤ the
-# MPC's, `VSTPluginMain` exported, the plugin folder / plugin.json / params.json agreeing, the
-# generated `Plugin Skins/` (TUI.json / Q-Links.json structure, parameter handles in range),
-# `version.xml`, and for the effect the MPC Sample Knob FX mapping. Run for an instrument and
-# an effect. Each params.json is what the native build reports to the SDK's `host_sim` from an
-# identical folder (the ARM binaries cannot run here).
+# Exports an instrument and an effect with "Export for MPC" (the `export_mpc` example: what the
+# editor's Export dialog runs) from the cross-built template libraries, then checks each plugin
+# folder with the MPC Plugin SDK's `validate.py` (inMusic, MIT): ELF class/machine, ET_DYN,
+# only allowed DT_NEEDED libraries, GLIBC symbol versions ≤ the MPC's, `VSTPluginMain`
+# exported, folder / plugin.json / params.json agreeing, the generated `Plugin Skins/`,
+# `version.xml`, and the effect's MPC Sample Knob FX mapping. Each params.json is what the
+# native build reports to the SDK's `host_sim` from a copy of the exported folder (the ARM
+# binaries cannot run here).
 #
-# Usage: validate.sh <SDK dir> <host_sim> <native lib (.so/.dylib)> <arm32.so> <arm64.so>
+# Usage: validate.sh <SDK dir> <host_sim> <native lib (.so/.dylib)> <templates dir>
+#   <templates dir> holds seclab-mpc-arm32.so and seclab-mpc-arm64.so (cross-build.sh output).
 set -euo pipefail
 
 sdk=$1
 host_sim=$2
 native=$3
-arm32=$4
-arm64=$5
+templates=$4
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-manufacturer="SecLab CI"
 
-# write_folder <dir> <name> <kind> <uid> <inputs> <patch>: plugin.json + Content/patch.vbp
-write_folder() {
-    mkdir -p "$1/VST" "$1/Content"
-    cp "$6" "$1/Content/patch.vbp"
-    cat >"$1/plugin.json" <<JSON
-{"name": "$2", "manufacturer": "$manufacturer", "version": "1.0.0", "format": "vst2",
- "kind": "$3", "uid": "$4", "numInputs": $5, "numOutputs": 2,
- "file32": "VST/seclab-mpc-arm32.so", "file64": "VST/seclab-mpc-arm64.so"}
-JSON
-}
-
-# check <name> <kind> <uid> <inputs> <patch>
+# check <name> <patch file>
 check() {
-    local folder_name="$manufacturer - VST - $1"
-    # What the binary reports, from the native build in an identical folder.
-    local probe="$work/probe/$folder_name"
-    write_folder "$probe" "$@"
+    local line folder probe
+    line=$(cargo run -q --release -p seclab-export --example export_mpc -- \
+        "$2" "$1" "$templates" "$work/drive")
+    echo "exported $line"
+    folder="$work/drive/VST2 Plugins/ice1x - VST - $1"
+    # What the binary reports, from the native build in a copy of the exported folder.
+    probe="$work/probe/ice1x - VST - $1"
+    mkdir -p "$work/probe"
+    cp -R "$folder" "$probe"
     cp "$native" "$probe/VST/native.${native##*.}"
     "$host_sim" "$probe/VST/native.${native##*.}" dump >"$work/$1.params.json"
-
-    local target="$work/drive/VST2 Plugins/$folder_name"
-    write_folder "$target" "$@"
-    cp "$arm32" "$target/VST/seclab-mpc-arm32.so"
-    cp "$arm64" "$target/VST/seclab-mpc-arm64.so"
-    # The touch-screen UI and Knob FX mapping, generated as "Export for MPC" will.
-    cargo run -q --release -p seclab-mpc --example write_skins -- "$target"
-    python3 "$sdk/tools/validate.py" "$target" --params "$work/$1.params.json"
+    python3 "$sdk/tools/validate.py" "$folder" --params "$work/$1.params.json"
 }
 
-check "Juno CI" instrument "SCi1" 0 "$here/../../examples/juno60.ron"
-check "Crusher CI" effect "SCe1" 2 "$here/tests/fixtures/crusher-fx.vbp"
+check "Juno CI" "$here/../../examples/juno60.ron"
+check "Crusher CI" "$here/tests/fixtures/crusher-fx.vbp"

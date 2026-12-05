@@ -1177,10 +1177,21 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
 - [ ] 000275 — **CPU budget** — measure the engine per patch on ARM (bench on the 32-bit target +
   timing on the device), then estimate at export time and warn when a patch likely exceeds the
   32-bit budget (the SDK: well under 15 % of a core at 128-frame blocks) 🧪
-- [ ] 000276 — **"Export for MPC" in the editor** — writes `<Manufacturer> - VST - <Name>/`
+- [x] 000276 — **"Export for MPC" in the editor** — writes `<Manufacturer> - VST - <Name>/`
   (`plugin.json` with a deterministic `uid` from `PluginIdentity`, both `.so`, `Content/patch.ron`,
   skins, `kind` = instrument/effect from the patch's audio input) to a chosen drive/folder under
   `VST2 Plugins/`, or as a zip; end-to-end test on temp templates like 000267 🧪
+  **Done:** `seclab_export::mpc::export_mpc` — staged then moved into place, so a failure writes
+  nothing; `plugin.json` (manufacturer `ice1x`, numeric version, `uid` = 4 printable chars from the
+  CLAP id, first uppercase — same name, same id), both templates copied unchanged as
+  `VST/<slug>-arm32/64.so`, `Content/patch.vbp` (the CLAP export's file name, not `patch.ron`),
+  skins + `version.xml`, Knob FX keys for effects; `<dest>` may be a drive root or its
+  `VST2 Plugins`. The editor's Export dialog has a **CLAP / VST3 / AU | Akai MPC** switch (MPC:
+  drive + templates folder, works on every OS — no signing). Tests: unit (layout, read-back
+  through `seclab_mpc::folder::load`, effect Knob FX, re-export replaces, failures install
+  nothing, ids spread) + dialog tests + an end-to-end editor journey (`tests/export_mpc.rs`).
+  CI's `validate.sh` now validates real exports (instrument + effect) built from the ARM
+  templates. **Not done:** the zip output (the folder is what gets copied to the drive anyway)
 - [ ] 000277 — **Verify on hardware (owner's MPC One gen 2)** — install from USB/SD, load an
   instrument and an effect, Q-Links, presets, save + reload a project, CPU meter; record what the
   32-bit device actually sustains. Needs the owner's device
