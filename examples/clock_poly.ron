@@ -243,7 +243,7 @@
                 feedback: false,
             ),
             values: [
-                0.5,
+                0.35,
             ],
         ),
     ],

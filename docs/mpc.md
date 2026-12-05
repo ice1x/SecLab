@@ -75,9 +75,6 @@ generates from the patch's **Panel**:
 - **CPU.** The 32-bit MPCs are slow, roughly like a phone from 2013. How much each patch costs
   on them is not measured yet (backlog 000275). Start with small patches, and use one instance
   per patch.
-- **Loud patches.** Some factory patches play above full scale, for example a held Minitaur
-  note or a Juno-60 chord. The MPC mixes plugins into its own bus, so turn the plugin's output
-  down if you hear clipping (backlog 000279).
 - **Effects get no MIDI.** This is the MPC's rule, not SecLab's. An effect patch cannot use
   notes.
 - **Sample rate.** The MPC runs at 44.1 kHz with blocks of 32–512 samples. SecLab handles any
