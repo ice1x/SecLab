@@ -22,6 +22,19 @@ pub const MIN_SUPPORTED_VERSION: u32 = 1;
 /// set is a malformed panel that the assistant's validator rejects.
 pub const VALID_WIDGET_LABELS: [&str; 5] = ["knob", "slider", "fader", "switch", "xy-pad"];
 
+/// The control a parameter gets on the Panel when the document stores none for it: a **fader**
+/// for an envelope segment (a `*_s` time — attack / decay / release — or `sustain`), a **knob**
+/// for everything else. The one rule shared by the editor's Panel and every export that mirrors
+/// the Panel (the MPC touch-screen skins), so the two never draw a patch differently.
+#[must_use]
+pub fn default_widget_label(param_name: &str) -> &'static str {
+    if param_name.ends_with("_s") || param_name == "sustain" {
+        "fader"
+    } else {
+        "knob"
+    }
+}
+
 /// One node in a serialized project: its stable id, its structural definition, and
 /// its saved parameter values.
 ///
@@ -187,6 +200,17 @@ impl ProjectDoc {
             .map_or(&[], |e| e.widgets.as_slice())
     }
 
+    /// The Panel control label of parameter `index` (registry order) of node `id`, named
+    /// `param_name`: the saved label when it is a valid one, else [`default_widget_label`].
+    #[must_use]
+    pub fn node_widget_label(&self, id: NodeId, index: usize, param_name: &str) -> &str {
+        self.node_widgets(id)
+            .get(index)
+            .map(String::as_str)
+            .filter(|label| VALID_WIDGET_LABELS.contains(label))
+            .unwrap_or_else(|| default_widget_label(param_name))
+    }
+
     /// Records a node's per-parameter widget-kind labels, replacing any existing ones. Returns
     /// `false` if the id is not present.
     pub fn set_node_widgets(&mut self, id: NodeId, widgets: Vec<String>) -> bool {
@@ -301,6 +325,30 @@ mod tests {
             vec![Port::output("out", SignalType::Audio)],
         ));
         g
+    }
+
+    #[test]
+    fn envelope_segments_default_to_faders_and_everything_else_to_knobs() {
+        for name in ["attack_s", "decay_s", "release_s", "sustain"] {
+            assert_eq!(default_widget_label(name), "fader", "{name}");
+        }
+        for name in ["cutoff_hz", "q", "waveform", "mix", "sustains"] {
+            assert_eq!(default_widget_label(name), "knob", "{name}");
+        }
+        assert!(VALID_WIDGET_LABELS.contains(&default_widget_label("q")));
+    }
+
+    #[test]
+    fn a_saved_valid_widget_label_wins_over_the_default() {
+        let mut doc = ProjectDoc::from_graph(&one_node_graph());
+        let id = doc.nodes[0].id;
+        assert_eq!(doc.node_widget_label(id, 0, "gain"), "knob");
+        assert!(doc.set_node_widgets(id, vec!["slider".into(), "bogus".into()]));
+        assert_eq!(doc.node_widget_label(id, 0, "gain"), "slider");
+        // An unknown label, or a slot past the saved list, falls back to the default.
+        assert_eq!(doc.node_widget_label(id, 1, "attack_s"), "fader");
+        assert_eq!(doc.node_widget_label(id, 2, "q"), "knob");
+        assert_eq!(doc.node_widget_label(NodeId(9999), 0, "q"), "knob");
     }
 
     #[test]

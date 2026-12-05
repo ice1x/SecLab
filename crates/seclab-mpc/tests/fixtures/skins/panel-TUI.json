@@ -103,6 +103,532 @@
                     }
                 },
                 {
+                    "key": "knobUni",
+                    "value": {
+                        "version": 2,
+                        "actions": [
+                            {
+                                "version": 1,
+                                "onAction": "Mouse Down",
+                                "handler": "Q-Link",
+                                "handleName": "Data",
+                                "additionalData": ""
+                            },
+                            {
+                                "version": 1,
+                                "onAction": "Double Click",
+                                "handler": "Show Overlay",
+                                "handleName": "Data",
+                                "additionalData": "knob overlay"
+                            },
+                            {
+                                "version": 1,
+                                "onAction": "Enter Pressed",
+                                "handler": "Show Overlay",
+                                "handleName": "Data",
+                                "additionalData": "knob overlay"
+                            }
+                        ],
+                        "backgroundData": {
+                            "version": 1,
+                            "focussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            },
+                            "unfocussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            }
+                        },
+                        "ignoreMousePresses": false,
+                        "disableCoarseDataWheel": false,
+                        "componentsData": [
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "focus",
+                                    "type": "Focus",
+                                    "data": {
+                                        "version": 1,
+                                        "backgroundColour": "19ffffff",
+                                        "outlineColour": "ffd31145",
+                                        "backgroundInset": 4.0,
+                                        "outlineThickness": 1.0
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "WhenFocussed",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 278 107"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "knob",
+                                    "type": "Knob",
+                                    "data": {
+                                        "version": 2,
+                                        "knobType": "FilmStrip",
+                                        "filmStrip": "knob_uni.png",
+                                        "numFrames": 127,
+                                        "invert": false,
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "8 8 90 90"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "name",
+                                    "type": "Label",
+                                    "data": {
+                                        "version": 1,
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Titillium Web",
+                                                "style": "Regular",
+                                                "height": 26.0
+                                            },
+                                            "colour": "ff6a6a6c",
+                                            "justification": "left",
+                                            "case": "Original"
+                                        },
+                                        "type": "Name",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "110 12 156 36"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "value",
+                                    "type": "Label",
+                                    "data": {
+                                        "version": 1,
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Titillium Web",
+                                                "style": "Regular",
+                                                "height": 30.0
+                                            },
+                                            "colour": "ffffffff",
+                                            "justification": "left",
+                                            "case": "Original"
+                                        },
+                                        "type": "Value",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "110 52 156 42"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "key": "knobBi",
+                    "value": {
+                        "version": 2,
+                        "actions": [
+                            {
+                                "version": 1,
+                                "onAction": "Mouse Down",
+                                "handler": "Q-Link",
+                                "handleName": "Data",
+                                "additionalData": ""
+                            },
+                            {
+                                "version": 1,
+                                "onAction": "Double Click",
+                                "handler": "Show Overlay",
+                                "handleName": "Data",
+                                "additionalData": "knob overlay bipolar"
+                            },
+                            {
+                                "version": 1,
+                                "onAction": "Enter Pressed",
+                                "handler": "Show Overlay",
+                                "handleName": "Data",
+                                "additionalData": "knob overlay bipolar"
+                            }
+                        ],
+                        "backgroundData": {
+                            "version": 1,
+                            "focussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            },
+                            "unfocussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            }
+                        },
+                        "ignoreMousePresses": false,
+                        "disableCoarseDataWheel": false,
+                        "componentsData": [
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "focus",
+                                    "type": "Focus",
+                                    "data": {
+                                        "version": 1,
+                                        "backgroundColour": "19ffffff",
+                                        "outlineColour": "ffd31145",
+                                        "backgroundInset": 4.0,
+                                        "outlineThickness": 1.0
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "WhenFocussed",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 278 107"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "knob",
+                                    "type": "Knob",
+                                    "data": {
+                                        "version": 2,
+                                        "knobType": "FilmStrip",
+                                        "filmStrip": "knob_bi.png",
+                                        "numFrames": 127,
+                                        "invert": false,
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "8 8 90 90"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "name",
+                                    "type": "Label",
+                                    "data": {
+                                        "version": 1,
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Titillium Web",
+                                                "style": "Regular",
+                                                "height": 26.0
+                                            },
+                                            "colour": "ff6a6a6c",
+                                            "justification": "left",
+                                            "case": "Original"
+                                        },
+                                        "type": "Name",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "110 12 156 36"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "value",
+                                    "type": "Label",
+                                    "data": {
+                                        "version": 1,
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Titillium Web",
+                                                "style": "Regular",
+                                                "height": 30.0
+                                            },
+                                            "colour": "ffffffff",
+                                            "justification": "left",
+                                            "case": "Original"
+                                        },
+                                        "type": "Value",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "110 52 156 42"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "key": "faderUni",
+                    "value": {
+                        "version": 2,
+                        "actions": [
+                            {
+                                "version": 1,
+                                "onAction": "Mouse Down",
+                                "handler": "Q-Link",
+                                "handleName": "Data",
+                                "additionalData": ""
+                            },
+                            {
+                                "version": 1,
+                                "onAction": "Double Click",
+                                "handler": "Show Overlay",
+                                "handleName": "Data",
+                                "additionalData": "knob overlay"
+                            },
+                            {
+                                "version": 1,
+                                "onAction": "Enter Pressed",
+                                "handler": "Show Overlay",
+                                "handleName": "Data",
+                                "additionalData": "knob overlay"
+                            }
+                        ],
+                        "backgroundData": {
+                            "version": 1,
+                            "focussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            },
+                            "unfocussed": {
+                                "version": 1,
+                                "colour": "00000000",
+                                "image": ""
+                            }
+                        },
+                        "ignoreMousePresses": false,
+                        "disableCoarseDataWheel": false,
+                        "componentsData": [
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "focus",
+                                    "type": "Focus",
+                                    "data": {
+                                        "version": 1,
+                                        "backgroundColour": "19ffffff",
+                                        "outlineColour": "ffd31145",
+                                        "backgroundInset": 4.0,
+                                        "outlineThickness": 1.0
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "WhenFocussed",
+                                    "boundsType": "Absolute",
+                                    "bounds": "0 0 278 107"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "name",
+                                    "type": "Label",
+                                    "data": {
+                                        "version": 1,
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Titillium Web",
+                                                "style": "Regular",
+                                                "height": 24.0
+                                            },
+                                            "colour": "ff6a6a6c",
+                                            "justification": "left",
+                                            "case": "Original"
+                                        },
+                                        "type": "Name",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "15 8 135 34"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "value",
+                                    "type": "Label",
+                                    "data": {
+                                        "version": 1,
+                                        "textStyle": {
+                                            "version": 1,
+                                            "font": {
+                                                "version": 1,
+                                                "name": "Titillium Web",
+                                                "style": "Regular",
+                                                "height": 26.0
+                                            },
+                                            "colour": "ffffffff",
+                                            "justification": "right",
+                                            "case": "Original"
+                                        },
+                                        "type": "Value",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "150 8 113 34"
+                                }
+                            },
+                            {
+                                "version": 2,
+                                "componentData": {
+                                    "version": 1,
+                                    "name": "fader",
+                                    "type": "Knob",
+                                    "data": {
+                                        "version": 3,
+                                        "knobType": "FilmStrip",
+                                        "filmStrip": "fader_h_uni.png",
+                                        "numFrames": 127,
+                                        "invert": false,
+                                        "dragOrientation": "Horizontal",
+                                        "handleName": "Data"
+                                    }
+                                },
+                                "handle remapping": {
+                                    "version": 1,
+                                    "map": []
+                                },
+                                "bounds": {
+                                    "version": 1,
+                                    "acceptsHWFocus": "No",
+                                    "showWhenDataModelInvalid": "Show",
+                                    "whenVisible": "Always",
+                                    "boundsType": "Absolute",
+                                    "bounds": "15 54 248 36"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
                     "key": "knob overlay",
                     "value": {
                         "version": 2,
@@ -322,7 +848,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Voi1 Voice",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -351,7 +877,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit1 Wave",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -380,7 +906,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pwm1 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -409,7 +935,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit2 Wave",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -438,7 +964,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit1 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -467,7 +993,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pwm1 Width",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -496,7 +1022,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit2 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -525,7 +1051,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit1 Detune",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -554,7 +1080,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit2 Detune",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -616,7 +1142,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad1 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -645,7 +1171,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads1 Attack",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -674,7 +1200,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Vca1 Bias",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -703,7 +1229,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Voi2 Voice",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -732,7 +1258,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad1 Reso",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -761,7 +1287,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads1 Decay",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -790,7 +1316,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Vca1 Amount",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -819,7 +1345,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad1 Amount",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -848,7 +1374,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads1 Sustain",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -877,7 +1403,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads1 Release",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -939,7 +1465,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit3 Wave",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -968,7 +1494,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pwm2 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -997,7 +1523,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit4 Wave",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1026,7 +1552,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad2 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1055,7 +1581,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit3 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1084,7 +1610,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pwm2 Width",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1113,7 +1639,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit4 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1142,7 +1668,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad2 Reso",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1171,7 +1697,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit3 Detune",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1200,7 +1726,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit4 Detune",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1229,7 +1755,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad2 Amount",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1291,7 +1817,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads2 Attack",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1320,7 +1846,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Vca2 Bias",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1349,7 +1875,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Voi3 Voice",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1378,7 +1904,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit5 Wave",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1407,7 +1933,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads2 Decay",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1436,7 +1962,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Vca2 Amount",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1465,7 +1991,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit5 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1494,7 +2020,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads2 Sustain",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1523,7 +2049,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit5 Detune",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1552,7 +2078,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads2 Release",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1614,7 +2140,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pwm3 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1643,7 +2169,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit6 Wave",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1672,7 +2198,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad3 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1701,7 +2227,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads3 Attack",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1730,7 +2256,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pwm3 Width",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1759,7 +2285,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit6 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1788,7 +2314,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad3 Reso",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1817,7 +2343,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads3 Decay",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1846,7 +2372,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit6 Detune",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1875,7 +2401,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad3 Amount",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1904,7 +2430,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads3 Sustain",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1933,7 +2459,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads3 Release",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -1995,7 +2521,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Vca3 Bias",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2024,7 +2550,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Voi4 Voice",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2053,7 +2579,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit7 Wave",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2082,7 +2608,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pwm4 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2111,7 +2637,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Vca3 Amount",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2140,7 +2666,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit7 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2169,7 +2695,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pwm4 Width",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2198,7 +2724,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit7 Detune",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2260,7 +2786,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit8 Wave",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2289,7 +2815,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad4 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2318,7 +2844,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads4 Attack",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2347,7 +2873,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Vca4 Bias",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2376,7 +2902,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit8 Base",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2405,7 +2931,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad4 Reso",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2434,7 +2960,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads4 Decay",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2463,7 +2989,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Vca4 Amount",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2492,7 +3018,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Pit8 Detune",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2521,7 +3047,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Lad4 Amount",
-                                "type": "sliderWithFocus",
+                                "type": "knobBi",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2550,7 +3076,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads4 Sustain",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2579,7 +3105,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Ads4 Release",
-                                "type": "sliderWithFocus",
+                                "type": "faderUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2641,7 +3167,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Rate",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2670,7 +3196,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Depth",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"
@@ -2699,7 +3225,7 @@
                             "componentData": {
                                 "version": 1,
                                 "name": "Mix",
-                                "type": "sliderWithFocus",
+                                "type": "knobUni",
                                 "data": {
                                     "version": 1,
                                     "handleName": "Data"

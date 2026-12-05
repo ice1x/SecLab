@@ -339,9 +339,20 @@ jobs:
           python3 -I "$gen" --params "$f/params.json" --out "$RUNNER_TEMP/skins-auto" --quiet
           diff "$RUNNER_TEMP/skins-auto/TUI.json" "$f/TUI.json"
           diff "$RUNNER_TEMP/skins-auto/Q-Links.json" "$f/Q-Links.json"
-          python3 -I "$gen" --params "$f/params.json" --ui "$f/panel-ui.json" --out "$RUNNER_TEMP/skins-panel" --quiet
+          # The Panel layout draws kit knobs / faders, so gen_ui.py imports its sibling
+          # make_ui_kit.py to render the kit: run it with the script's own folder on the path
+          # (-E -s instead of -I).
+          python3 -E -s "$gen" --params "$f/params.json" --ui "$f/panel-ui.json" --out "$RUNNER_TEMP/skins-panel" --quiet
           diff "$RUNNER_TEMP/skins-panel/TUI.json" "$f/panel-TUI.json"
           diff "$RUNNER_TEMP/skins-panel/Q-Links.json" "$f/panel-Q-Links.json"
+          # The kit images SecLab ships (and embeds) are the SDK's, byte for byte — both the
+          # pre-rendered mpc-red set and what gen_ui.py just rendered.
+          for png in crates/seclab-mpc/ui-kit/mpc-red/*.png; do
+            cmp "$png" "$RUNNER_TEMP/mpc-sdk/ui-kit/mpc-red/$(basename "$png")"
+            if [ -f "$RUNNER_TEMP/skins-panel/$(basename "$png")" ]; then
+              cmp "$png" "$RUNNER_TEMP/skins-panel/$(basename "$png")"
+            fi
+          done
       - name: build the MPC plugin (native)
         run: cargo build --release -p seclab-mpc
       - name: test the MPC plugin with the SDK's host simulator

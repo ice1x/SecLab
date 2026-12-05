@@ -36,6 +36,8 @@ pub struct Param {
     pub key: String,
     /// Document node the parameter belongs to.
     pub node: NodeId,
+    /// The parameter's index in its node kind's registry list (the node's `values` slot).
+    pub index: usize,
     pub min: f32,
     pub max: f32,
     pub default: f32,
@@ -245,6 +247,7 @@ impl ParamTable {
                     short_name(&m.param.name)
                 },
                 node: m.node,
+                index: m.index,
                 min: m.param.min,
                 max: m.param.max,
                 default: m.param.default,

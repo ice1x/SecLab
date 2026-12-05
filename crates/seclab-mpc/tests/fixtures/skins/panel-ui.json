@@ -3,143 +3,443 @@
         {
             "name": "Voice 1",
             "controls": [
-                "Voi1 Voice",
-                "Pit1 Wave",
-                "Pwm1 Base",
-                "Pit2 Wave",
+                {
+                    "param": "Voi1 Voice",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit1 Wave",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pwm1 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit2 Wave",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
                 "empty",
-                "Pit1 Base",
-                "Pwm1 Width",
-                "Pit2 Base",
+                {
+                    "param": "Pit1 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pwm1 Width",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit2 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
                 "empty",
-                "Pit1 Detune",
+                {
+                    "param": "Pit1 Detune",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
                 "empty",
-                "Pit2 Detune"
+                {
+                    "param": "Pit2 Detune",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                }
             ]
         },
         {
             "name": "Ladder 1",
             "controls": [
-                "Lad1 Base",
-                "Ads1 Attack",
-                "Vca1 Bias",
-                "Voi2 Voice",
-                "Lad1 Reso",
-                "Ads1 Decay",
-                "Vca1 Amount",
+                {
+                    "param": "Lad1 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Ads1 Attack",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Vca1 Bias",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Voi2 Voice",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Lad1 Reso",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Ads1 Decay",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Vca1 Amount",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
                 "empty",
-                "Lad1 Amount",
-                "Ads1 Sustain",
+                {
+                    "param": "Lad1 Amount",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
+                {
+                    "param": "Ads1 Sustain",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
                 "empty",
                 "empty",
                 "empty",
-                "Ads1 Release"
+                {
+                    "param": "Ads1 Release",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                }
             ]
         },
         {
             "name": "Pitch 3",
             "controls": [
-                "Pit3 Wave",
-                "Pwm2 Base",
-                "Pit4 Wave",
-                "Lad2 Base",
-                "Pit3 Base",
-                "Pwm2 Width",
-                "Pit4 Base",
-                "Lad2 Reso",
-                "Pit3 Detune",
+                {
+                    "param": "Pit3 Wave",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pwm2 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit4 Wave",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Lad2 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit3 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pwm2 Width",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit4 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Lad2 Reso",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit3 Detune",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
                 "empty",
-                "Pit4 Detune",
-                "Lad2 Amount"
+                {
+                    "param": "Pit4 Detune",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
+                {
+                    "param": "Lad2 Amount",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                }
             ]
         },
         {
             "name": "Adsr 2",
             "controls": [
-                "Ads2 Attack",
-                "Vca2 Bias",
-                "Voi3 Voice",
-                "Pit5 Wave",
-                "Ads2 Decay",
-                "Vca2 Amount",
+                {
+                    "param": "Ads2 Attack",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Vca2 Bias",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Voi3 Voice",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit5 Wave",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Ads2 Decay",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Vca2 Amount",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
                 "empty",
-                "Pit5 Base",
-                "Ads2 Sustain",
+                {
+                    "param": "Pit5 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Ads2 Sustain",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
                 "empty",
                 "empty",
-                "Pit5 Detune",
-                "Ads2 Release"
+                {
+                    "param": "Pit5 Detune",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
+                {
+                    "param": "Ads2 Release",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                }
             ]
         },
         {
             "name": "Pwm 3",
             "controls": [
-                "Pwm3 Base",
-                "Pit6 Wave",
-                "Lad3 Base",
-                "Ads3 Attack",
-                "Pwm3 Width",
-                "Pit6 Base",
-                "Lad3 Reso",
-                "Ads3 Decay",
+                {
+                    "param": "Pwm3 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit6 Wave",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Lad3 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Ads3 Attack",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pwm3 Width",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit6 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Lad3 Reso",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Ads3 Decay",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
                 "empty",
-                "Pit6 Detune",
-                "Lad3 Amount",
-                "Ads3 Sustain",
+                {
+                    "param": "Pit6 Detune",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
+                {
+                    "param": "Lad3 Amount",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
+                {
+                    "param": "Ads3 Sustain",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
                 "empty",
                 "empty",
                 "empty",
-                "Ads3 Release"
+                {
+                    "param": "Ads3 Release",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                }
             ]
         },
         {
             "name": "Vca 3",
             "controls": [
-                "Vca3 Bias",
-                "Voi4 Voice",
-                "Pit7 Wave",
-                "Pwm4 Base",
-                "Vca3 Amount",
+                {
+                    "param": "Vca3 Bias",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Voi4 Voice",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit7 Wave",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pwm4 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Vca3 Amount",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
                 "empty",
-                "Pit7 Base",
-                "Pwm4 Width",
+                {
+                    "param": "Pit7 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pwm4 Width",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
                 "empty",
                 "empty",
-                "Pit7 Detune"
+                {
+                    "param": "Pit7 Detune",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                }
             ]
         },
         {
             "name": "Pitch 8",
             "controls": [
-                "Pit8 Wave",
-                "Lad4 Base",
-                "Ads4 Attack",
-                "Vca4 Bias",
-                "Pit8 Base",
-                "Lad4 Reso",
-                "Ads4 Decay",
-                "Vca4 Amount",
-                "Pit8 Detune",
-                "Lad4 Amount",
-                "Ads4 Sustain",
+                {
+                    "param": "Pit8 Wave",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Lad4 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Ads4 Attack",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Vca4 Bias",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit8 Base",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Lad4 Reso",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Ads4 Decay",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Vca4 Amount",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Pit8 Detune",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
+                {
+                    "param": "Lad4 Amount",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
+                {
+                    "param": "Ads4 Sustain",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
                 "empty",
                 "empty",
                 "empty",
-                "Ads4 Release"
+                {
+                    "param": "Ads4 Release",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                }
             ]
         },
         {
             "name": "Chorus",
             "controls": [
-                "Rate",
+                {
+                    "param": "Rate",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
                 "empty",
                 "empty",
                 "empty",
-                "Depth",
+                {
+                    "param": "Depth",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
                 "empty",
                 "empty",
                 "empty",
-                "Mix"
+                {
+                    "param": "Mix",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                }
             ]
         }
     ]

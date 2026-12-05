@@ -23,6 +23,14 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **Knobs and faders on the MPC (000280, Epic 17).** An MPC export now draws each control the
+  way the Panel does: film-strip knobs and faders from the MPC Plugin SDK's red UI kit, or the
+  MPC's plain slider where the inspector says slider. Ranges centred on zero (detune, amounts)
+  are drawn from the centre. The kit images are copied into the plugin folder as used; the
+  output is byte-identical to the SDK's `gen_ui.py` for the same layout. The Panel's default
+  control rule (faders for envelope stages, knobs otherwise) moved into `seclab-project` so the
+  editor and the MPC export share it. Switches for discrete parameters follow in 000281.
+
 - **"SecLab on the Akai MPC" guide (000278, Epic 17).** `docs/mpc.md`: what the MPC needs,
   exporting, how the Panel becomes the MPC's pages and knobs, current limits, troubleshooting.
 
