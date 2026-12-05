@@ -23,6 +23,11 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **MPC builds for both CPU families (000272, Epic 17).** The MPC plugin is cross-built for the
+  32-bit (MPC One / Live / X) and 64-bit MPCs, checked with the MPC Plugin SDK's validator in CI,
+  and the release attaches both libraries (`SecLab-<version>-MPC-templates.zip`) for the upcoming
+  "Export for MPC".
+
 - **MPC host-contract checks in CI (000271, Epic 17).** Every change now runs the MPC Plugin
   SDK's host simulator against the MPC build (an instrument and an effect, several block sizes),
   and a test proves the audio thread never allocates.
