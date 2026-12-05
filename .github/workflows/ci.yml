@@ -332,3 +332,53 @@ jobs:
         run: cargo build --release -p seclab-mpc
       - name: test the MPC plugin with the SDK's host simulator
         run: crates/seclab-mpc/host-sim.sh "$RUNNER_TEMP/host_sim" target/release/libseclab_mpc.so
+
+  # The MPC plugin cross-built for both MPC CPU families (cargo-zigbuild, glibc 2.31 — the SDK's
+  # target; armv7 Cortex-A17 for the 32-bit MPCs, aarch64 Cortex-A55 for the 64-bit ones; see
+  # crates/seclab-mpc/cross-build.sh), then checked with the SDK's validate.py (ELF machine,
+  # allowed libraries, GLIBC symbol versions, exported VSTPluginMain, folder/manifest/params
+  # agreement — crates/seclab-mpc/validate.sh). The two libraries are uploaded as an artifact.
+  mpc-arm:
+    name: mpc / arm builds
+    runs-on: ubuntu-latest
+    env:
+      MPC_SDK_REV: c2a720c87dd68cec2d95fe0382099f9b279c3707
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: armv7-unknown-linux-gnueabihf, aarch64-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: install zig and cargo-zigbuild
+        run: |
+          # zig from PyPI (`ziglang`), in a venv: the runner's system Python is externally managed.
+          python3 -m venv "$RUNNER_TEMP/zig-venv"
+          "$RUNNER_TEMP/zig-venv/bin/pip" install -q ziglang
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nexec "%s" -m ziglang "$@"\n' "$RUNNER_TEMP/zig-venv/bin/python" > "$RUNNER_TEMP/bin/zig"
+          chmod +x "$RUNNER_TEMP/bin/zig"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          command -v cargo-zigbuild || cargo install --locked cargo-zigbuild
+      - name: cross-build for the MPC (arm32 + arm64)
+        run: crates/seclab-mpc/cross-build.sh target/mpc
+      - name: fetch the MPC Plugin SDK (pinned)
+        run: |
+          git init -q "$RUNNER_TEMP/mpc-sdk"
+          git -C "$RUNNER_TEMP/mpc-sdk" fetch -q --depth 1 \
+            https://github.com/inmusic-software/mpc-plugin-builder-sdk.git "$MPC_SDK_REV"
+          git -C "$RUNNER_TEMP/mpc-sdk" checkout -q FETCH_HEAD
+      - name: build host_sim and the native library
+        run: |
+          c++ -std=c++17 -O2 -I "$RUNNER_TEMP/mpc-sdk/framework" \
+            -o "$RUNNER_TEMP/host_sim" "$RUNNER_TEMP/mpc-sdk/tools/host-sim/host_sim.cpp" -ldl
+          cargo build --release -p seclab-mpc
+      - name: validate the MPC libraries with the SDK's validate.py
+        run: |
+          crates/seclab-mpc/validate.sh "$RUNNER_TEMP/mpc-sdk" "$RUNNER_TEMP/host_sim" \
+            target/release/libseclab_mpc.so target/mpc/seclab-mpc-arm32.so target/mpc/seclab-mpc-arm64.so
+      - name: upload the MPC libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: seclab-mpc-arm
+          path: target/mpc/*.so
+          if-no-files-found: error
