@@ -13,7 +13,7 @@
 //! parameters (see [`crate::params`]) and so never appear.
 //!
 //!
-//! Controls ([`panel_looks`]): each is drawn the way the Panel draws it — a film-strip **knob**
+//! Controls ([`panel_controls`]): each is drawn the way the Panel draws it — a film-strip **knob**
 //! or **fader** from the SDK's `mpc-red` UI kit (its PNGs ship in `ui-kit/` and are copied into
 //! `Plugin Skins/` as used), or the MPC's generic **slider** where the inspector says slider.
 //! A range symmetric about zero is drawn centre-zero (bipolar). A discrete parameter shows its
