@@ -102,6 +102,30 @@
                 3.4594,
             ],
         ),
+        (
+            id: (4),
+            node: (
+                kind: "gain",
+                inputs: [
+                    (
+                        name: "in",
+                        direction: Input,
+                        signal: Audio,
+                    ),
+                ],
+                outputs: [
+                    (
+                        name: "out",
+                        direction: Output,
+                        signal: Audio,
+                    ),
+                ],
+                feedback: false,
+            ),
+            values: [
+                0.34,
+            ],
+        ),
     ],
     edges: [
         (
@@ -127,6 +151,12 @@
             from_port: (0),
             to_node: (3),
             to_port: (1),
+        ),
+        (
+            from_node: (3),
+            from_port: (0),
+            to_node: (4),
+            to_port: (0),
         ),
     ],
 )
