@@ -72,6 +72,8 @@ console_error_panic_hook = "0.1"
 [dev-dependencies]
 # Builds stock-looking template bundles (Info.plist) for the export journey test.
 plist = "1"
+# The MPC export journey reads the exported folder back through the MPC library.
+seclab-mpc.workspace = true
 # Assistant crate, for the proposal → diff → apply integration test only. This is a
 # dev-dependency so it never enters the editor's runtime graph; seclab-ai does not depend on
 # seclab-editor, so there is no dependency cycle.

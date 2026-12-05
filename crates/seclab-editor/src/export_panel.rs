@@ -6,20 +6,64 @@
 //! the user's plug-in folders on a worker thread (a few file copies + `codesign`), and the dialog
 //! reports what was installed. The DAW then lists the patch as its own plugin after a rescan.
 //!
-//! The exporter is injected ([`ExportHost::with_exporter`]) so the whole flow is unit-tested
-//! without touching the real plug-in folders. Export is macOS-only for now (the AU/VST3 bundle
-//! layout and ad-hoc signing are Apple's); elsewhere the dialog explains that instead.
+//! The same dialog exports **for the Akai MPC** (000276): the patch becomes a plugin folder
+//! (`ice1x - VST - <Name>/`) in a drive's `VST2 Plugins`, built from the two MPC template
+//! libraries (the release's `SecLab-<version>-MPC-templates.zip`, unzipped into a folder the
+//! dialog points at) — see [`seclab_export::mpc`].
+//!
+//! Both exporters are injected ([`ExportHost::with_exporter`], [`ExportHost::with_mpc_exporter`])
+//! so the whole flow is unit-tested without touching real folders. The plugin export is
+//! macOS-only for now (the AU/VST3 bundle layout and ad-hoc signing are Apple's); the MPC
+//! export copies files only and works everywhere.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc};
 
 use egui::{self, Ui};
 use seclab_export::bundle::{au_subtype, bundle_stem, default_signer};
-use seclab_export::{export_plugin, ExportError, Exported, PluginDirs, PluginIdentity, Templates};
+use seclab_export::mpc::{folder_name, plugins_dir};
+use seclab_export::{
+    export_mpc, export_plugin, ExportError, Exported, MpcExported, MpcTemplates, PluginDirs,
+    PluginIdentity, Templates,
+};
 
 /// Runs one export: identity + patch RON → installed bundles.
 pub type Exporter =
     Arc<dyn Fn(&PluginIdentity, &str) -> Result<Exported, ExportError> + Send + Sync>;
+
+/// Runs one MPC export: identity + patch RON + template libraries + destination → plugin folder.
+pub type MpcExporter = Arc<
+    dyn Fn(&PluginIdentity, &str, &MpcTemplates, &Path) -> Result<MpcExported, ExportError>
+        + Send
+        + Sync,
+>;
+
+/// The production MPC exporter ([`seclab_export::export_mpc`]).
+#[must_use]
+pub fn mpc_exporter() -> MpcExporter {
+    Arc::new(export_mpc)
+}
+
+/// Where the dialog looks for the MPC template libraries by default.
+fn default_mpc_templates() -> String {
+    std::env::var_os("HOME")
+        .map(|home| {
+            PathBuf::from(home)
+                .join("Library/Application Support/SecLab/MPC templates")
+                .display()
+                .to_string()
+        })
+        .unwrap_or_default()
+}
+
+/// What the dialog exports to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Target {
+    /// CLAP / VST3 / AU bundles in the user's plug-in folders.
+    Plugin,
+    /// A plugin folder for the standalone Akai MPC.
+    Mpc,
+}
 
 /// Where a dialog's exports land (and where the templates are read from).
 fn user_plugin_dirs() -> Option<PluginDirs> {
@@ -43,7 +87,14 @@ enum Status {
     Idle,
     Exporting,
     Done(Exported),
+    DoneMpc(MpcExported),
     Failed(String),
+}
+
+/// A finished export of either kind.
+enum Outcome {
+    Plugin(Exported),
+    Mpc(MpcExported),
 }
 
 /// The export dialog's state and its worker plumbing.
@@ -52,11 +103,17 @@ pub struct ExportHost {
     name: String,
     status: Status,
     exporter: Exporter,
+    mpc_exporter: MpcExporter,
+    target: Target,
+    /// MPC: the drive (or its `VST2 Plugins` folder) to export into.
+    mpc_dest: String,
+    /// MPC: the folder holding `seclab-mpc-arm32.so` / `seclab-mpc-arm64.so`.
+    mpc_templates: String,
     /// Folder whose `<Name>.clap` tells whether an export would replace an earlier one.
     clap_dir: Option<PathBuf>,
     /// Export is offered only where the bundle format is supported.
     supported: bool,
-    rx: Option<mpsc::Receiver<Result<Exported, ExportError>>>,
+    rx: Option<mpsc::Receiver<Result<Outcome, ExportError>>>,
 }
 
 impl Default for ExportHost {
@@ -85,10 +142,42 @@ impl ExportHost {
             name: String::new(),
             status: Status::Idle,
             exporter,
+            mpc_exporter: mpc_exporter(),
+            target: Target::Plugin,
+            mpc_dest: String::new(),
+            mpc_templates: default_mpc_templates(),
             clap_dir,
             supported,
             rx: None,
         }
+    }
+
+    /// Replaces the MPC exporter (tests).
+    #[must_use]
+    pub fn with_mpc_exporter(mut self, exporter: MpcExporter) -> Self {
+        self.mpc_exporter = exporter;
+        self
+    }
+
+    /// What the dialog exports to.
+    #[must_use]
+    pub fn target(&self) -> Target {
+        self.target
+    }
+
+    /// Chooses what the dialog exports to.
+    pub fn set_target(&mut self, target: Target) {
+        self.target = target;
+    }
+
+    /// MPC: the drive (or its `VST2 Plugins` folder) to export into.
+    pub fn set_mpc_dest(&mut self, dest: &str) {
+        dest.clone_into(&mut self.mpc_dest);
+    }
+
+    /// MPC: the folder holding the two template libraries.
+    pub fn set_mpc_templates(&mut self, dir: &str) {
+        dir.clone_into(&mut self.mpc_templates);
     }
 
     /// Whether the dialog is showing.
@@ -135,16 +224,28 @@ impl ExportHost {
         let Ok(identity) = self.preview() else {
             return false;
         };
-        self.clap_dir.as_ref().is_some_and(|dir| {
-            dir.join(format!("{}.clap", bundle_stem(&identity.name)))
-                .exists()
-        })
+        match self.target {
+            Target::Plugin => self.clap_dir.as_ref().is_some_and(|dir| {
+                dir.join(format!("{}.clap", bundle_stem(&identity.name)))
+                    .exists()
+            }),
+            Target::Mpc => {
+                !self.mpc_dest.trim().is_empty()
+                    && plugins_dir(Path::new(self.mpc_dest.trim()))
+                        .join(folder_name(&identity.name))
+                        .exists()
+            }
+        }
     }
 
     /// Whether the Export button is enabled.
     #[must_use]
     pub fn can_export(&self) -> bool {
-        self.supported && !self.in_flight() && self.preview().is_ok()
+        let ready = match self.target {
+            Target::Plugin => self.supported,
+            Target::Mpc => !self.mpc_dest.trim().is_empty(),
+        };
+        ready && !self.in_flight() && self.preview().is_ok()
     }
 
     /// Starts exporting `patch_ron` under the current name on a worker thread. A no-op while
@@ -157,10 +258,23 @@ impl ExportHost {
             return;
         };
         let (tx, rx) = mpsc::channel();
-        let exporter = Arc::clone(&self.exporter);
-        std::thread::spawn(move || {
-            let _ = tx.send(exporter(&identity, &patch_ron));
-        });
+        match self.target {
+            Target::Plugin => {
+                let exporter = Arc::clone(&self.exporter);
+                std::thread::spawn(move || {
+                    let _ = tx.send(exporter(&identity, &patch_ron).map(Outcome::Plugin));
+                });
+            }
+            Target::Mpc => {
+                let exporter = Arc::clone(&self.mpc_exporter);
+                let templates = MpcTemplates::in_dir(Path::new(self.mpc_templates.trim()));
+                let dest = PathBuf::from(self.mpc_dest.trim());
+                std::thread::spawn(move || {
+                    let _ = tx
+                        .send(exporter(&identity, &patch_ron, &templates, &dest).map(Outcome::Mpc));
+                });
+            }
+        }
         self.rx = Some(rx);
         self.status = Status::Exporting;
     }
@@ -173,7 +287,8 @@ impl ExportHost {
         match rx.try_recv() {
             Ok(result) => {
                 self.status = match result {
-                    Ok(out) => Status::Done(out),
+                    Ok(Outcome::Plugin(out)) => Status::Done(out),
+                    Ok(Outcome::Mpc(out)) => Status::DoneMpc(out),
                     Err(e) => Status::Failed(e.to_string()),
                 };
                 self.rx = None;
@@ -195,6 +310,15 @@ impl ExportHost {
         }
     }
 
+    /// The last finished MPC export, if it succeeded.
+    #[must_use]
+    pub fn exported_mpc(&self) -> Option<&MpcExported> {
+        match &self.status {
+            Status::DoneMpc(out) => Some(out),
+            _ => None,
+        }
+    }
+
     /// The last export's error message, if it failed.
     #[must_use]
     pub fn error(&self) -> Option<&str> {
@@ -208,7 +332,9 @@ impl ExportHost {
     pub fn toolbar_button(&mut self, ui: &mut Ui) {
         if ui
             .button("Export plugin")
-            .on_hover_text("Export this patch as its own CLAP / VST3 / AU plugin")
+            .on_hover_text(
+                "Export this patch as its own CLAP / VST3 / AU plugin, or for the Akai MPC",
+            )
             .clicked()
         {
             self.open();
@@ -239,7 +365,11 @@ impl ExportHost {
     }
 
     fn form_ui(&mut self, ui: &mut Ui) -> bool {
-        if !self.supported {
+        ui.horizontal(|ui| {
+            ui.selectable_value(&mut self.target, Target::Plugin, "CLAP / VST3 / AU");
+            ui.selectable_value(&mut self.target, Target::Mpc, "Akai MPC");
+        });
+        if self.target == Target::Plugin && !self.supported {
             ui.label("Exporting a patch as a plugin is available on macOS for now.");
             return false;
         }
@@ -250,6 +380,19 @@ impl ExportHost {
                 .desired_width(f32::INFINITY),
         );
         match self.preview() {
+            Ok(identity) if self.target == Target::Mpc => {
+                ui.weak(format!(
+                    "MPC id {} · writes \"{}\" into VST2 Plugins",
+                    seclab_export::mpc::mpc_uid(&identity),
+                    folder_name(&identity.name)
+                ));
+                if self.replaces_existing() {
+                    ui.colored_label(
+                        ui.visuals().warn_fg_color,
+                        "An export with this name exists there and will be replaced.",
+                    );
+                }
+            }
             Ok(identity) => {
                 ui.weak(format!(
                     "CLAP id {} · AU aumu {} clAd",
@@ -271,6 +414,19 @@ impl ExportHost {
                 ui.colored_label(ui.visuals().error_fg_color, reason);
             }
             Err(_) => {}
+        }
+        if self.target == Target::Mpc {
+            ui.label("Drive or folder (e.g. the MPC's USB / SD card)");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.mpc_dest)
+                    .hint_text("/Volumes/MPC")
+                    .desired_width(f32::INFINITY),
+            );
+            ui.label("MPC templates folder");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.mpc_templates).desired_width(f32::INFINITY),
+            );
+            ui.weak("Unzip SecLab-<version>-MPC-templates.zip from the release here.");
         }
         ui.separator();
         let mut clicked = false;
@@ -297,6 +453,20 @@ impl ExportHost {
                     ui.weak(path.display().to_string());
                 }
                 ui.label("Rescan plug-ins in your DAW to see it.");
+            }
+            Status::DoneMpc(out) => {
+                ui.separator();
+                ui.label(format!(
+                    "✓ Exported for the MPC as {} ({} controls)",
+                    if out.is_effect {
+                        "an effect"
+                    } else {
+                        "an instrument"
+                    },
+                    out.params
+                ));
+                ui.weak(out.folder.display().to_string());
+                ui.label("Put the drive in the MPC; it lists the plugin after a rescan.");
             }
             Status::Failed(e) => {
                 ui.separator();
@@ -438,6 +608,92 @@ mod tests {
         assert!(calls.lock().unwrap().is_empty());
     }
 
+    /// A fake MPC exporter recording (name, patch, templates arm64 path, dest).
+    type MpcCalls = Arc<Mutex<Vec<(String, String, PathBuf, PathBuf)>>>;
+
+    fn recording_mpc() -> (MpcExporter, MpcCalls) {
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let seen = Arc::clone(&calls);
+        let exporter: MpcExporter = Arc::new(move |identity, ron, templates, dest| {
+            seen.lock().unwrap().push((
+                identity.name.clone(),
+                ron.to_owned(),
+                templates.arm64.clone(),
+                dest.to_path_buf(),
+            ));
+            Ok(MpcExported {
+                folder: dest.join("VST2 Plugins").join(folder_name(&identity.name)),
+                uid: seclab_export::mpc::mpc_uid(identity),
+                is_effect: false,
+                tabs: 1,
+                params: 4,
+            })
+        });
+        (exporter, calls)
+    }
+
+    #[test]
+    fn the_mpc_target_exports_to_the_chosen_drive_with_the_chosen_templates() {
+        let (exporter, plugin_calls) = recording();
+        let (mpc, calls) = recording_mpc();
+        let mut host = ExportHost::with_exporter(exporter, None, true).with_mpc_exporter(mpc);
+        host.set_target(Target::Mpc);
+        host.set_name("Acid Bass");
+        assert!(!host.can_export(), "no destination yet");
+        host.set_mpc_dest(" /Volumes/MPC ");
+        host.set_mpc_templates("/T");
+        assert!(host.can_export());
+        host.start("(patch)".into());
+        wait(&mut host);
+        let out = host.exported_mpc().expect("the MPC export succeeded");
+        assert!(out.folder.ends_with("VST2 Plugins/ice1x - VST - Acid Bass"));
+        assert!(host.exported().is_none());
+        let calls = calls.lock().unwrap();
+        assert_eq!(
+            calls.as_slice(),
+            [(
+                "Acid Bass".to_owned(),
+                "(patch)".to_owned(),
+                PathBuf::from("/T").join(seclab_export::mpc::TEMPLATE_ARM64),
+                PathBuf::from("/Volumes/MPC"),
+            )]
+        );
+        assert!(
+            plugin_calls.lock().unwrap().is_empty(),
+            "the plugin exporter is not run"
+        );
+    }
+
+    #[test]
+    fn the_mpc_export_works_where_plugin_bundles_are_unsupported() {
+        let (mpc, calls) = recording_mpc();
+        let mut host = ExportHost::with_exporter(recording().0, None, false).with_mpc_exporter(mpc);
+        host.set_name("Pad");
+        host.set_mpc_dest("/Volumes/MPC");
+        assert!(!host.can_export(), "plugin bundles: macOS only");
+        host.set_target(Target::Mpc);
+        assert!(host.can_export(), "the MPC folder is just files");
+        host.start("(patch)".into());
+        wait(&mut host);
+        assert_eq!(calls.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn an_existing_mpc_folder_of_the_same_name_is_flagged_as_replaced() {
+        let dir =
+            std::env::temp_dir().join(format!("seclab-export-panel-mpc-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("VST2 Plugins/ice1x - VST - Pad")).unwrap();
+        let mut host = ExportHost::with_exporter(recording().0, None, true);
+        host.set_target(Target::Mpc);
+        host.set_mpc_dest(&dir.display().to_string());
+        host.set_name("Pad");
+        assert!(host.replaces_existing());
+        host.set_name("Lead");
+        assert!(!host.replaces_existing());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn the_dialog_renders_in_every_state_without_panicking() {
         let (exporter, _) = recording();
@@ -465,5 +721,18 @@ mod tests {
         let mut off = ExportHost::with_exporter(recording().0, None, false);
         off.open();
         frame(&mut off); // unsupported note
+
+        let mut mpc = ExportHost::with_exporter(recording().0, None, true)
+            .with_mpc_exporter(recording_mpc().0);
+        mpc.open();
+        mpc.set_target(Target::Mpc);
+        frame(&mut mpc); // MPC form, no destination
+        mpc.set_name("Acid Bass");
+        mpc.set_mpc_dest("/Volumes/MPC");
+        mpc.start("(patch)".into());
+        frame(&mut mpc); // exporting
+        wait(&mut mpc);
+        frame(&mut mpc); // MPC done
+        assert!(mpc.exported_mpc().is_some());
     }
 }

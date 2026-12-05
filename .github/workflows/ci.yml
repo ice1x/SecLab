@@ -386,10 +386,10 @@ jobs:
           c++ -std=c++17 -O2 -I "$RUNNER_TEMP/mpc-sdk/framework" \
             -o "$RUNNER_TEMP/host_sim" "$RUNNER_TEMP/mpc-sdk/tools/host-sim/host_sim.cpp" -ldl
           cargo build --release -p seclab-mpc
-      - name: validate the MPC libraries with the SDK's validate.py
+      - name: export an instrument and an effect for the MPC and validate them (SDK validate.py)
         run: |
           crates/seclab-mpc/validate.sh "$RUNNER_TEMP/mpc-sdk" "$RUNNER_TEMP/host_sim" \
-            target/release/libseclab_mpc.so target/mpc/seclab-mpc-arm32.so target/mpc/seclab-mpc-arm64.so
+            target/release/libseclab_mpc.so target/mpc
       - name: upload the MPC libraries
         uses: actions/upload-artifact@v4
         with:

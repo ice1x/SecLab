@@ -3617,6 +3617,7 @@ dependencies = [
  "seclab-ai",
  "seclab-core",
  "seclab-export",
+ "seclab-mpc",
  "seclab-nodes",
  "seclab-project",
  "serde",
@@ -3642,7 +3643,11 @@ version = "0.1.0-beta.1"
 dependencies = [
  "plist",
  "ron",
+ "seclab-mpc",
+ "seclab-nodes",
+ "seclab-project",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
