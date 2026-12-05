@@ -300,3 +300,35 @@ jobs:
       # this OS too, so a release tag never discovers it first.
       - name: build the plugin with the editor
         run: cargo build -p seclab-plugin --features gui
+
+  # The MPC plugin (Epic 17) against inMusic's MPC Plugin SDK host simulator (`host_sim`, MIT):
+  # a one-file C++ VST2 host that loads the plugin in the MPC firmware's order and with its
+  # quirks (double `open`, the parameter-0 nudge, in-place buffers, 44.1 kHz, block sizes,
+  # chunk round trip, all-notes-off, NaN/denormal checks). The SDK is not vendored: it is
+  # cloned at a pinned commit; bump `MPC_SDK_REV` deliberately. The native Linux build is
+  # loaded from real `VST2 Plugins/` folder layouts, an instrument and an effect
+  # (crates/seclab-mpc/host-sim.sh). Warnings (e.g. a hot patch clipping) do not fail the
+  # job; any host_sim failure does.
+  mpc-host-sim:
+    name: mpc / host_sim
+    runs-on: ubuntu-latest
+    env:
+      MPC_SDK_REV: c2a720c87dd68cec2d95fe0382099f9b279c3707
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: fetch the MPC Plugin SDK (pinned)
+        run: |
+          git init -q "$RUNNER_TEMP/mpc-sdk"
+          git -C "$RUNNER_TEMP/mpc-sdk" fetch -q --depth 1 \
+            https://github.com/inmusic-software/mpc-plugin-builder-sdk.git "$MPC_SDK_REV"
+          git -C "$RUNNER_TEMP/mpc-sdk" checkout -q FETCH_HEAD
+      - name: build host_sim
+        run: |
+          c++ -std=c++17 -O2 -I "$RUNNER_TEMP/mpc-sdk/framework" \
+            -o "$RUNNER_TEMP/host_sim" "$RUNNER_TEMP/mpc-sdk/tools/host-sim/host_sim.cpp" -ldl
+      - name: build the MPC plugin (native)
+        run: cargo build --release -p seclab-mpc
+      - name: test the MPC plugin with the SDK's host simulator
+        run: crates/seclab-mpc/host-sim.sh "$RUNNER_TEMP/host_sim" target/release/libseclab_mpc.so

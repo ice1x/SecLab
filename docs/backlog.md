@@ -1127,9 +1127,19 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   for every factory patch; writing back the reported value (the nudge) leaves the value
   bit-identical, so a rebuild-only node never rebuilds on prepare. Unit tests + an ABI test of
   names / count; `host_sim dump` shows `Waveform`, `Freq`, `Cutoff`, `Q`, `Attack`… — PASS
-- [ ] 000271 — 🧩 **Host-contract conformance, tested with the SDK's `host_sim` in CI** — in-place
+- [x] 000271 — 🧩 **Host-contract conformance, tested with the SDK's `host_sim` in CI** — in-place
   buffers, any block size ≤ the announced one, double `open`, denormal flush, no allocation /
   locking / IO on the audio thread, sample-accurate MIDI for instruments, none for effects 🧪
+  **Done:** CI job `mpc / host_sim` clones the SDK at a pinned commit, builds `host_sim`, and runs
+  `crates/seclab-mpc/host-sim.sh` on the native Linux build loaded from real `VST2 Plugins/`
+  folders — an instrument (`examples/juno60.ron`) and an effect (`tests/fixtures/crusher-fx.vbp`,
+  guarded against its builder) — at 32/128/512-frame blocks; any failure fails the job. New
+  `tests/audio_thread.rs`: a counting allocator proves zero heap calls on the audio thread across
+  MIDI, parameter writes and 400 blocks of odd sizes, and while a background-rebuilt engine is
+  swapped in. It found one: the poly voice allocator's `std` mutex allocated its pthread mutex on
+  the first note-on (macOS; the CLAP too) — now taken once at build time. The only audio-thread
+  lock is that uncontended mutex (all note writers are on one thread). Locally: instrument
+  PASS (3 clipping warnings, see 000279), effect PASS 0 warnings, at every block size
 - [ ] 000272 — **Cross-build + validation** — `cargo-zigbuild` for
   `armv7-unknown-linux-gnueabihf.2.31` and `aarch64-unknown-linux-gnu.2.31` (glibc ≤ 2.31, only
   libc/libm/libpthread/libdl/libgcc_s); a CI job builds both and runs the SDK's `validate.py`; the
@@ -1156,7 +1166,9 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   dBFS peaks (4–10 samples over 1.0 in 2 s) on a single held note of the default patch at every
   block size; the same patch plays in the CLAP. Trim the output level in `minitaur_patch()` (and
   regenerate `examples/minitaur.ron`) so a held note stays under full scale — the MPC mixes
-  plugins into its own bus, where hot plugin output clips first 🧪
+  plugins into its own bus, where hot plugin output clips first. Also seen by `host_sim`:
+  `examples/juno60.ron` peaks ~+5.5 dBFS on a 4-note chord, `examples/first_synth.ron` above
+  0 dBFS on one note — review factory-patch output levels / polyphonic headroom together 🧪
 
 **Maintaining the list:** mark `[x]` when done, do not reuse numbers; add new tasks at
 the end with a new global number (000182, …); split a large task into 🧩 subtasks with

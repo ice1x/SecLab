@@ -23,6 +23,10 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **MPC host-contract checks in CI (000271, Epic 17).** Every change now runs the MPC Plugin
+  SDK's host simulator against the MPC build (an instrument and an effect, several block sizes),
+  and a test proves the audio thread never allocates.
+
 - **MPC parameters follow the Panel (000270, Epic 17).** On the MPC a patch shows the controls
   that are on its Panel, under short names that fit the screen (`Cutoff`, `Ads2 Attack`);
   controls hidden from the Panel keep the patch's setting.
@@ -53,6 +57,10 @@ Two independent version numbers matter in this project:
   while it is open, and it opens just above the strip.
 
 ### Fixed
+
+- **No heap allocation on the first note (macOS).** The polyphonic voice allocator's lock
+  allocated on the audio thread the first time a note played; it is now set up when the patch
+  is built.
 
 - **Bundle versions in `Info.plist`.** The macOS bundles carried the bundlers' defaults instead
   of the SecLab version: `1.0.0` (CLAP), `0.16.0` (AU, app), and an empty / literal
