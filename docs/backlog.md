@@ -1063,6 +1063,65 @@ explicit "what will be sent?" review, and any stored secret is scrubbed first.
   templates. macOS-only (elsewhere the dialog says so). Verified in the built standalone: the
   toolbar shows the button (the export itself was verified on real bundles in 000266) 🧪
 
+### Epic 17 — Akai MPC standalone plugins (MPC Plugin SDK)
+
+Run SecLab patches **on standalone Akai MPC hardware** (no computer), as instruments and insert
+effects. inMusic's [MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk)
+(MIT, 2026-11) documents the format: a folder `<Manufacturer> - VST - <Name>/` with `plugin.json`,
+a Linux shared library speaking the **VST 2.4 binary interface** for each CPU family (32-bit ARMv7
+`file32`: X, Live, Live II, One, One+, Key, Force; 64-bit ARM `file64`: Live III, XL, Sample),
+`Content/` for the plugin's own files and JSON skins for the touch screen and Q-Link knobs (no
+plugin windows). Host: fixed 44.1 kHz, blocks of 32–512 frames, in-place processing, parameter
+count fixed at load, chunk state; effects get no MIDI. Needs MPC OS 3.10.1+ with *External Plugin
+Support* enabled. The SDK ships a desktop host simulator (`host_sim`) and an ELF/glibc validator
+(`validate.py`), so most of this is testable without hardware.
+
+**Same model as "Export plugin" (000261–000267):** a prebuilt template binary + the patch next to
+it, so users need no compiler. Our engine (`seclab-core`/`-nodes`/`-runtime`/`-engine`/`-project`)
+is pure Rust with no system deps and already builds for wasm, so it cross-compiles to ARM Linux.
+**Main risk: CPU** — the SDK puts the 32-bit MPCs at "roughly a 2013 phone", a few percent of one
+core per instance; heavy patches (spectral FX, high polyphony) may not fit. Target device for
+hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until verified).
+
+- [ ] 000268 — 🏗️ **`seclab-mpc` crate: VST 2.4 binary interface over the engine** — a `cdylib`
+  exporting `VSTPluginMain` (magic, dispatcher opcodes the MPC host uses, `processReplacing`,
+  parameters as 0–1 floats, programs with indexed names, chunk state, `canDo`), written in Rust
+  from the SDK's clean-room ABI description (no Steinberg code). Native build for desktop tests 🧪
+- [ ] 000269 — 🧩 **Patch + identity from the plugin folder** — locate the folder that holds
+  `plugin.json` from the library's own path (`/proc/self/maps` / `dladdr`; `MPC_PLUGIN_FOLDER` in
+  tests), read `Content/patch.ron`; report exactly the `name` / `manufacturer` / `uid` that
+  `plugin.json` declares (the MPC matches skins and projects by them). Missing/broken patch → a
+  built-in default, never a crash 🧪
+- [ ] 000270 — 🧩 **Parameter model** — the exported patch's panel controls become a fixed VST2
+  parameter list with stable ids (names ≤ 12 chars, value text ≤ 8); chunk = values by id, so a
+  re-export with added/reordered controls still loads old MPC projects; tolerate the host's
+  "parameter 0 nudge" on every prepare 🧪
+- [ ] 000271 — 🧩 **Host-contract conformance, tested with the SDK's `host_sim` in CI** — in-place
+  buffers, any block size ≤ the announced one, double `open`, denormal flush, no allocation /
+  locking / IO on the audio thread, sample-accurate MIDI for instruments, none for effects 🧪
+- [ ] 000272 — **Cross-build + validation** — `cargo-zigbuild` for
+  `armv7-unknown-linux-gnueabihf.2.31` and `aarch64-unknown-linux-gnu.2.31` (glibc ≤ 2.31, only
+  libc/libm/libpthread/libdl/libgcc_s); a CI job builds both and runs the SDK's `validate.py`; the
+  release ships the two template `.so` files 🧪
+- [ ] 000273 — **Skins from the Panel** — generate `Plugin Skins/TUI.json` + `Q-Links.json` from the
+  patch's Panel layout in Rust (no Python at export time): pages of knobs/faders/switches, 16
+  Q-Link assignments in banks of four (MPCs with fewer knobs page through them); output checked
+  against the SDK's schemas / `gen_ui.py` results 🧪
+- [ ] 000274 — 🧩 **Knob FX mapping for effects (MPC Sample)** — `knobs` / `shiftKnobs` in
+  `plugin.json`: the 6 most important controls of an effect patch, labelled 🧪
+- [ ] 000275 — **CPU budget** — measure the engine per patch on ARM (bench on the 32-bit target +
+  timing on the device), then estimate at export time and warn when a patch likely exceeds the
+  32-bit budget (the SDK: well under 15 % of a core at 128-frame blocks) 🧪
+- [ ] 000276 — **"Export for MPC" in the editor** — writes `<Manufacturer> - VST - <Name>/`
+  (`plugin.json` with a deterministic `uid` from `PluginIdentity`, both `.so`, `Content/patch.ron`,
+  skins, `kind` = instrument/effect from the patch's audio input) to a chosen drive/folder under
+  `VST2 Plugins/`, or as a zip; end-to-end test on temp templates like 000267 🧪
+- [ ] 000277 — **Verify on hardware (owner's MPC One gen 2)** — install from USB/SD, load an
+  instrument and an effect, Q-Links, presets, save + reload a project, CPU meter; record what the
+  32-bit device actually sustains. Needs the owner's device
+- [ ] 000278 — **Docs** — "SecLab on the MPC" user guide (enable External Plugin Support, install,
+  limits), README feature line, `NOTICE` credit for the MPC Plugin SDK (MIT) if any of it is reused
+
 **Maintaining the list:** mark `[x]` when done, do not reuse numbers; add new tasks at
 the end with a new global number (000182, …); split a large task into 🧩 subtasks with
 their own numbers.
