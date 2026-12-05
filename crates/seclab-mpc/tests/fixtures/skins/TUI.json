@@ -287,7 +287,80 @@
                 }
             ]
         },
-        "replacementStrings": [],
+        "replacementStrings": [
+            {
+                "key": "Parameter 1",
+                "value": [
+                    "Sine",
+                    "Saw",
+                    "Sqr",
+                    "Tri"
+                ]
+            },
+            {
+                "key": "Parameter 6",
+                "value": [
+                    "Sine",
+                    "Saw",
+                    "Sqr",
+                    "Tri"
+                ]
+            },
+            {
+                "key": "Parameter 19",
+                "value": [
+                    "Sine",
+                    "Saw",
+                    "Sqr",
+                    "Tri"
+                ]
+            },
+            {
+                "key": "Parameter 24",
+                "value": [
+                    "Sine",
+                    "Saw",
+                    "Sqr",
+                    "Tri"
+                ]
+            },
+            {
+                "key": "Parameter 37",
+                "value": [
+                    "Sine",
+                    "Saw",
+                    "Sqr",
+                    "Tri"
+                ]
+            },
+            {
+                "key": "Parameter 42",
+                "value": [
+                    "Sine",
+                    "Saw",
+                    "Sqr",
+                    "Tri"
+                ]
+            },
+            {
+                "key": "Parameter 55",
+                "value": [
+                    "Sine",
+                    "Saw",
+                    "Sqr",
+                    "Tri"
+                ]
+            },
+            {
+                "key": "Parameter 60",
+                "value": [
+                    "Sine",
+                    "Saw",
+                    "Sqr",
+                    "Tri"
+                ]
+            }
+        ],
         "info": {
             "version": 1,
             "type": "CompleteDescription"

@@ -345,13 +345,18 @@ jobs:
           python3 -E -s "$gen" --params "$f/params.json" --ui "$f/panel-ui.json" --out "$RUNNER_TEMP/skins-panel" --quiet
           diff "$RUNNER_TEMP/skins-panel/TUI.json" "$f/panel-TUI.json"
           diff "$RUNNER_TEMP/skins-panel/Q-Links.json" "$f/panel-Q-Links.json"
+          python3 -E -s "$gen" --params "$f/switches/params.json" --ui "$f/switches/panel-ui.json" --out "$RUNNER_TEMP/skins-switches" --quiet
+          diff "$RUNNER_TEMP/skins-switches/TUI.json" "$f/switches/panel-TUI.json"
+          diff "$RUNNER_TEMP/skins-switches/Q-Links.json" "$f/switches/panel-Q-Links.json"
           # The kit images SecLab ships (and embeds) are the SDK's, byte for byte — both the
           # pre-rendered mpc-red set and what gen_ui.py just rendered.
           for png in crates/seclab-mpc/ui-kit/mpc-red/*.png; do
             cmp "$png" "$RUNNER_TEMP/mpc-sdk/ui-kit/mpc-red/$(basename "$png")"
-            if [ -f "$RUNNER_TEMP/skins-panel/$(basename "$png")" ]; then
-              cmp "$png" "$RUNNER_TEMP/skins-panel/$(basename "$png")"
-            fi
+            for out in skins-panel skins-switches; do
+              if [ -f "$RUNNER_TEMP/$out/$(basename "$png")" ]; then
+                cmp "$png" "$RUNNER_TEMP/$out/$(basename "$png")"
+              fi
+            done
           done
       - name: build the MPC plugin (native)
         run: cargo build --release -p seclab-mpc

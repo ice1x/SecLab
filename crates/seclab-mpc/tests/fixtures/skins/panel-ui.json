@@ -11,6 +11,7 @@
                 {
                     "param": "Pit1 Wave",
                     "widget": "knob",
+                    "overlay": "menu",
                     "polarity": "unipolar"
                 },
                 {
@@ -21,6 +22,7 @@
                 {
                     "param": "Pit2 Wave",
                     "widget": "knob",
+                    "overlay": "menu",
                     "polarity": "unipolar"
                 },
                 "empty",
@@ -118,6 +120,7 @@
                 {
                     "param": "Pit3 Wave",
                     "widget": "knob",
+                    "overlay": "menu",
                     "polarity": "unipolar"
                 },
                 {
@@ -128,6 +131,7 @@
                 {
                     "param": "Pit4 Wave",
                     "widget": "knob",
+                    "overlay": "menu",
                     "polarity": "unipolar"
                 },
                 {
@@ -194,6 +198,7 @@
                 {
                     "param": "Pit5 Wave",
                     "widget": "knob",
+                    "overlay": "menu",
                     "polarity": "unipolar"
                 },
                 {
@@ -242,6 +247,7 @@
                 {
                     "param": "Pit6 Wave",
                     "widget": "knob",
+                    "overlay": "menu",
                     "polarity": "unipolar"
                 },
                 {
@@ -316,6 +322,7 @@
                 {
                     "param": "Pit7 Wave",
                     "widget": "knob",
+                    "overlay": "menu",
                     "polarity": "unipolar"
                 },
                 {
@@ -354,6 +361,7 @@
                 {
                     "param": "Pit8 Wave",
                     "widget": "knob",
+                    "overlay": "menu",
                     "polarity": "unipolar"
                 },
                 {
