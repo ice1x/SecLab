@@ -1165,8 +1165,15 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   OK (`write_skins` example in `validate.sh`). **Limits:** sliders only — knobs / faders /
   switches need the SDK's film-strip image kit (follow-up 000280); `juno60` needs 8 tabs, more
   than the MPC's 6 function keys (the SDK calls tabs beyond the sixth untested)
-- [ ] 000274 — 🧩 **Knob FX mapping for effects (MPC Sample)** — `knobs` / `shiftKnobs` in
+- [x] 000274 — 🧩 **Knob FX mapping for effects (MPC Sample)** — `knobs` / `shiftKnobs` in
   `plugin.json`: the 6 most important controls of an effect patch, labelled 🧪
+  **Done:** `seclab_mpc::knobfx` — Panel order with mode-like controls (`kind`, `mode`,
+  `waveform`, `sync`…) after the continuous ones, routing (`channel`) never; 3 on the knobs, 3 on
+  SHIFT (`shiftKnobs` omitted when empty, hiding the SHIFT indicator); labels = the control's own
+  short name ≤ 8 chars, module-tagged only on a clash; `shortName` ≤ 12 cut at a word boundary.
+  `write_skins` adds them to an effect's `plugin.json`; `validate.sh` now validates an effect too —
+  `validate.py` resolves knob 1–3 → Cutoff / Q / Bits, SHIFT 1–3 → Downsamp / Mix / Kind, all OK.
+  Device check on an MPC Sample: none available (the owner has an MPC One gen 2)
 - [ ] 000275 — **CPU budget** — measure the engine per patch on ARM (bench on the 32-bit target +
   timing on the device), then estimate at export time and warn when a patch likely exceeds the
   32-bit budget (the SDK: well under 15 % of a core at 128-frame blocks) 🧪

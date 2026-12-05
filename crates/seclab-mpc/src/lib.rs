@@ -12,6 +12,7 @@
 //! * [`synth`] — the engine driver, split by host thread, with a background rebuild worker.
 //! * [`vst`] — the entry point and callbacks.
 //! * [`folder`] — the plugin folder: identity from `plugin.json`, patch from `Content/`.
+//! * [`knobfx`] — an effect's six knobs on the MPC Sample (`plugin.json` `knobs` / `shiftKnobs`).
 //! * [`skins`] — the touch-screen UI (`Plugin Skins/`) laid out from the patch's Panel.
 //!
 //! The MPC has no plugin windows; the touch-screen UI comes from JSON skins in the plugin
@@ -20,6 +21,7 @@
 pub mod abi;
 pub mod denormal;
 pub mod folder;
+pub mod knobfx;
 pub mod params;
 pub mod skins;
 pub mod synth;

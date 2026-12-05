@@ -32,6 +32,8 @@ pub struct Param {
     pub id: String,
     /// Name shown on the MPC screen (≤ [`NAME_LEN`] characters, unique among host parameters).
     pub name: String,
+    /// The node kind's own parameter name (`cutoff_hz`), as the registry declares it.
+    pub key: String,
     /// Document node the parameter belongs to.
     pub node: NodeId,
     pub min: f32,
@@ -236,6 +238,7 @@ impl ParamTable {
             .enumerate()
             .map(|(i, m)| Param {
                 id: m.id.0.clone(),
+                key: m.param.name.clone(),
                 name: if host.contains(&i) {
                     names.next().unwrap_or_default()
                 } else {
