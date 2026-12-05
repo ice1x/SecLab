@@ -1151,10 +1151,20 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   and 64-bit AArch64 shared objects, needed libs only libc/libm/libpthread/libdl (+ the loader),
   max GLIBC 2.30, `VSTPluginMain` exported, manifest ↔ binary agree; 1 warning (no `version.xml`
   — written with the skins, 000273/000276). Not yet run on the device (000277)
-- [ ] 000273 — **Skins from the Panel** — generate `Plugin Skins/TUI.json` + `Q-Links.json` from the
+- [x] 000273 — **Skins from the Panel** — generate `Plugin Skins/TUI.json` + `Q-Links.json` from the
   patch's Panel layout in Rust (no Python at export time): pages of knobs/faders/switches, 16
   Q-Link assignments in banks of four (MPCs with fewer knobs page through them); output checked
   against the SDK's schemas / `gen_ui.py` results 🧪
+  **Done:** `seclab_mpc::skins` — a Rust port of the SDK's `gen_ui.py` (ordered JSON with the
+  firmware's duplicate `version` keys) + a Panel layout: modules in order, each on whole grid
+  columns so a Q-Link bank never mixes modules, ≤ 4 columns per tab, tab named after its first
+  module (`Adsr 2`, ≤ 8 chars); `version.xml` with `uiversion` 0.1.0.0. **Byte-identical to
+  `gen_ui.py`** for both the auto layout and the Panel layout fed to it as `ui.json` (goldens in
+  `tests/fixtures/skins/`, regenerated and diffed in CI at the pinned SDK rev); every factory
+  patch gets a complete, in-range UI (integration test); `validate.py` on the generated skins: all
+  OK (`write_skins` example in `validate.sh`). **Limits:** sliders only — knobs / faders /
+  switches need the SDK's film-strip image kit (follow-up 000280); `juno60` needs 8 tabs, more
+  than the MPC's 6 function keys (the SDK calls tabs beyond the sixth untested)
 - [ ] 000274 — 🧩 **Knob FX mapping for effects (MPC Sample)** — `knobs` / `shiftKnobs` in
   `plugin.json`: the 6 most important controls of an effect patch, labelled 🧪
 - [ ] 000275 — **CPU budget** — measure the engine per patch on ARM (bench on the 32-bit target +
@@ -1168,7 +1178,7 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   instrument and an effect, Q-Links, presets, save + reload a project, CPU meter; record what the
   32-bit device actually sustains. Needs the owner's device
 - [ ] 000278 — **Docs** — "SecLab on the MPC" user guide (enable External Plugin Support, install,
-  limits), README feature line, `NOTICE` credit for the MPC Plugin SDK (MIT) if any of it is reused
+  limits), README feature line (the `NOTICE` credit for the MPC Plugin SDK landed with 000273)
 - [ ] 000279 — **Minitaur default patch peaks above 0 dBFS** — the SDK's `host_sim` reports ~+0.1–0.3
   dBFS peaks (4–10 samples over 1.0 in 2 s) on a single held note of the default patch at every
   block size; the same patch plays in the CLAP. Trim the output level in `minitaur_patch()` (and
@@ -1176,6 +1186,10 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   plugins into its own bus, where hot plugin output clips first. Also seen by `host_sim`:
   `examples/juno60.ron` peaks ~+5.5 dBFS on a 4-note chord, `examples/first_synth.ron` above
   0 dBFS on one note — review factory-patch output levels / polyphonic headroom together 🧪
+- [ ] 000280 — **Knob / fader / switch skins** — render or ship a film-strip image kit (the SDK's
+  `make_ui_kit.py` output, MIT) and emit `knob` / `fader` / `switch` controls from the Panel's
+  per-control widget kind; discrete parameters (waveform, mode) as switches / menus with
+  `replacementStrings` labels. Check on the device (000277) 🧪
 
 **Maintaining the list:** mark `[x]` when done, do not reuse numbers; add new tasks at
 the end with a new global number (000182, …); split a large task into 🧩 subtasks with

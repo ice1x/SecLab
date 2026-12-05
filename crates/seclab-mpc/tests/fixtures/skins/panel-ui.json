@@ -1,0 +1,146 @@
+{
+    "pages": [
+        {
+            "name": "Voice 1",
+            "controls": [
+                "Voi1 Voice",
+                "Pit1 Wave",
+                "Pwm1 Base",
+                "Pit2 Wave",
+                "empty",
+                "Pit1 Base",
+                "Pwm1 Width",
+                "Pit2 Base",
+                "empty",
+                "Pit1 Detune",
+                "empty",
+                "Pit2 Detune"
+            ]
+        },
+        {
+            "name": "Ladder 1",
+            "controls": [
+                "Lad1 Base",
+                "Ads1 Attack",
+                "Vca1 Bias",
+                "Voi2 Voice",
+                "Lad1 Reso",
+                "Ads1 Decay",
+                "Vca1 Amount",
+                "empty",
+                "Lad1 Amount",
+                "Ads1 Sustain",
+                "empty",
+                "empty",
+                "empty",
+                "Ads1 Release"
+            ]
+        },
+        {
+            "name": "Pitch 3",
+            "controls": [
+                "Pit3 Wave",
+                "Pwm2 Base",
+                "Pit4 Wave",
+                "Lad2 Base",
+                "Pit3 Base",
+                "Pwm2 Width",
+                "Pit4 Base",
+                "Lad2 Reso",
+                "Pit3 Detune",
+                "empty",
+                "Pit4 Detune",
+                "Lad2 Amount"
+            ]
+        },
+        {
+            "name": "Adsr 2",
+            "controls": [
+                "Ads2 Attack",
+                "Vca2 Bias",
+                "Voi3 Voice",
+                "Pit5 Wave",
+                "Ads2 Decay",
+                "Vca2 Amount",
+                "empty",
+                "Pit5 Base",
+                "Ads2 Sustain",
+                "empty",
+                "empty",
+                "Pit5 Detune",
+                "Ads2 Release"
+            ]
+        },
+        {
+            "name": "Pwm 3",
+            "controls": [
+                "Pwm3 Base",
+                "Pit6 Wave",
+                "Lad3 Base",
+                "Ads3 Attack",
+                "Pwm3 Width",
+                "Pit6 Base",
+                "Lad3 Reso",
+                "Ads3 Decay",
+                "empty",
+                "Pit6 Detune",
+                "Lad3 Amount",
+                "Ads3 Sustain",
+                "empty",
+                "empty",
+                "empty",
+                "Ads3 Release"
+            ]
+        },
+        {
+            "name": "Vca 3",
+            "controls": [
+                "Vca3 Bias",
+                "Voi4 Voice",
+                "Pit7 Wave",
+                "Pwm4 Base",
+                "Vca3 Amount",
+                "empty",
+                "Pit7 Base",
+                "Pwm4 Width",
+                "empty",
+                "empty",
+                "Pit7 Detune"
+            ]
+        },
+        {
+            "name": "Pitch 8",
+            "controls": [
+                "Pit8 Wave",
+                "Lad4 Base",
+                "Ads4 Attack",
+                "Vca4 Bias",
+                "Pit8 Base",
+                "Lad4 Reso",
+                "Ads4 Decay",
+                "Vca4 Amount",
+                "Pit8 Detune",
+                "Lad4 Amount",
+                "Ads4 Sustain",
+                "empty",
+                "empty",
+                "empty",
+                "Ads4 Release"
+            ]
+        },
+        {
+            "name": "Chorus",
+            "controls": [
+                "Rate",
+                "empty",
+                "empty",
+                "empty",
+                "Depth",
+                "empty",
+                "empty",
+                "empty",
+                "Mix"
+            ]
+        }
+    ]
+}

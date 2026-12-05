@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Checks the cross-built MPC libraries with the MPC Plugin SDK's `validate.py` (inMusic, MIT):
 # ELF class/machine, ET_DYN, only allowed DT_NEEDED libraries, GLIBC symbol versions ≤ the
-# MPC's, `VSTPluginMain` exported, and the plugin folder / plugin.json / params.json agreeing.
+# MPC's, `VSTPluginMain` exported, the plugin folder / plugin.json / params.json agreeing, and
+# the generated `Plugin Skins/` (TUI.json / Q-Links.json structure, parameter handles in range)
+# plus `version.xml`.
 # The params.json is what the native build reports to the SDK's `host_sim` from an identical
 # folder (the ARM binaries cannot run here).
 #
@@ -42,4 +44,6 @@ target="$work/drive/VST2 Plugins/$folder_name"
 write_folder "$target"
 cp "$arm32" "$target/VST/seclab-mpc-arm32.so"
 cp "$arm64" "$target/VST/seclab-mpc-arm64.so"
+# The touch-screen UI, generated from the patch's Panel as "Export for MPC" will.
+cargo run -q --release -p seclab-mpc --example write_skins -- "$target"
 python3 "$sdk/tools/validate.py" "$target" --params "$work/params.json"

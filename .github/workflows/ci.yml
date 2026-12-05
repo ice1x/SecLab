@@ -328,6 +328,20 @@ jobs:
         run: |
           c++ -std=c++17 -O2 -I "$RUNNER_TEMP/mpc-sdk/framework" \
             -o "$RUNNER_TEMP/host_sim" "$RUNNER_TEMP/mpc-sdk/tools/host-sim/host_sim.cpp" -ldl
+      # The Rust skin generator (crates/seclab-mpc/src/skins.rs) is tested byte-for-byte against
+      # golden files made by the SDK's gen_ui.py; regenerate them here with this SDK revision so
+      # a stale golden (or an SDK bump that changes the format) fails loudly.
+      - name: the skin goldens are what the SDK's gen_ui.py makes
+        run: |
+          set -euo pipefail
+          gen="$RUNNER_TEMP/mpc-sdk/tools/gen_ui.py"
+          f=crates/seclab-mpc/tests/fixtures/skins
+          python3 -I "$gen" --params "$f/params.json" --out "$RUNNER_TEMP/skins-auto" --quiet
+          diff "$RUNNER_TEMP/skins-auto/TUI.json" "$f/TUI.json"
+          diff "$RUNNER_TEMP/skins-auto/Q-Links.json" "$f/Q-Links.json"
+          python3 -I "$gen" --params "$f/params.json" --ui "$f/panel-ui.json" --out "$RUNNER_TEMP/skins-panel" --quiet
+          diff "$RUNNER_TEMP/skins-panel/TUI.json" "$f/panel-TUI.json"
+          diff "$RUNNER_TEMP/skins-panel/Q-Links.json" "$f/panel-Q-Links.json"
       - name: build the MPC plugin (native)
         run: cargo build --release -p seclab-mpc
       - name: test the MPC plugin with the SDK's host simulator
