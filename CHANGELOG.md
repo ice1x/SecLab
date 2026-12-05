@@ -23,6 +23,10 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **Effects as Knob FX on the MPC Sample (000274, Epic 17).** An effect patch's six most
+  useful Panel controls are mapped to the MPC Sample's three knobs and their SHIFT layer, with
+  short labels.
+
 - **MPC touch-screen UI from the Panel (000273, Epic 17).** The MPC plugin folder gets its
   `Plugin Skins` (tabs of controls + Q-Link knob assignments) generated from the patch's Panel,
   one module per bank of four Q-Links, in the exact format of the MPC Plugin SDK's generator.
