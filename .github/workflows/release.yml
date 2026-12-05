@@ -15,6 +15,8 @@ name: Release
 #   Linux   — CLAP (nih-plug bundler, with the embedded editor) + the native standalone
 #             binary (seclab-standalone: cpal + eframe).
 #   Windows — the same two as Linux.
+#   MPC     — the two MPC plugin libraries (32-bit ARMv7, 64-bit AArch64; Epic 17) as
+#             templates for "Export for MPC".
 #
 # The VST3/AU wrappers are macOS-only for now: `cargo xtask bundle-vst3/-auv2` drive
 # clap-wrapper with macOS paths/flags (see xtask). Linux/Windows hosts load the CLAP directly
@@ -183,11 +185,51 @@ jobs:
           path: target/dist/*.zip
           if-no-files-found: error
 
+  # The MPC plugin libraries (Epic 17): the two template `.so` files "Export for MPC" puts into
+  # a plugin folder, cross-built exactly as in ci.yml's `mpc / arm builds` job.
+  mpc:
+    name: MPC plugin templates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: armv7-unknown-linux-gnueabihf, aarch64-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: install zig and cargo-zigbuild
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zig-venv"
+          "$RUNNER_TEMP/zig-venv/bin/pip" install -q ziglang
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nexec "%s" -m ziglang "$@"\n' "$RUNNER_TEMP/zig-venv/bin/python" > "$RUNNER_TEMP/bin/zig"
+          chmod +x "$RUNNER_TEMP/bin/zig"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          command -v cargo-zigbuild || cargo install --locked cargo-zigbuild
+      - name: cross-build for the MPC (arm32 + arm64)
+        run: crates/seclab-mpc/cross-build.sh target/mpc
+      - name: package the templates
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME:-dev}"
+          version="${version//\//-}"
+          [[ "$version" =~ ^v[0-9] ]] && version="${version#v}"
+          mkdir -p target/dist
+          cp LICENSE NOTICE EULA-BETA.md target/mpc/
+          archive="$PWD/target/dist/SecLab-${version}-MPC-templates.zip"
+          (cd target/mpc && zip -q "$archive" seclab-mpc-arm32.so seclab-mpc-arm64.so LICENSE NOTICE EULA-BETA.md)
+          echo "packaged $archive"
+      - name: upload the MPC templates artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SecLab-MPC-templates
+          path: target/dist/*.zip
+          if-no-files-found: error
+
   # On a version tag: one DRAFT pre-release with every leg's files, a SHA256SUMS.txt and the
   # CHANGELOG notes. Nothing becomes public until a maintainer reviews it and clicks Publish.
   publish:
     name: Draft GitHub Release
-    needs: [macos, linux, windows]
+    needs: [macos, linux, windows, mpc]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
