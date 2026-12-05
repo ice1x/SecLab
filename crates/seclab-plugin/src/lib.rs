@@ -136,8 +136,24 @@ impl SecLabParams {
                         min: p.min,
                         max: p.max,
                     },
-                )
-                .with_value_to_string(formatters::v2s_f32_rounded(decimals));
+                );
+                // A discrete parameter (waveform, filter type) shows and accepts its position
+                // names; it stays a float parameter, so its range, automation and saved state
+                // are unchanged — the engine rounds the value to a position as before.
+                let param = if p.is_choice() {
+                    let (shown, typed) = (p.clone(), p.clone());
+                    param
+                        .with_value_to_string(Arc::new(move |v| {
+                            shown.choice_label(v).unwrap_or_default().to_owned()
+                        }))
+                        .with_string_to_value(Arc::new(move |text| {
+                            typed
+                                .choice_value(text)
+                                .or_else(|| text.trim().parse().ok())
+                        }))
+                } else {
+                    param.with_value_to_string(formatters::v2s_f32_rounded(decimals))
+                };
                 BoundParam {
                     node: m.node,
                     param,
@@ -733,6 +749,37 @@ mod tests {
             }
         }
         ch
+    }
+
+    #[test]
+    fn a_discrete_parameter_shows_and_accepts_its_position_names() {
+        let registry = Registry::with_builtins();
+        let doc = default_patch(&registry);
+        let params = SecLabParams::for_doc(&doc, &registry);
+        // Host parameters follow the mapping order; find a registry parameter by its key.
+        let mappings = seclab_project::build_mappings(&doc, |kind| {
+            registry.get(kind).map(|d| d.params()).unwrap_or_default()
+        });
+        let by_key = |key: &str| {
+            let i = mappings.iter().position(|m| m.param.name == key).unwrap();
+            &params.bound[i].param
+        };
+        // The Minitaur's VCO1 waveform: Sine/Saw/Sqr/Tri over 0..=3.
+        let wave = by_key("waveform");
+        assert_eq!(wave.normalized_value_to_string(1.0 / 3.0, false), "Saw");
+        assert_eq!(wave.normalized_value_to_string(1.0, false), "Tri");
+        let to_norm = |text: &str| wave.string_to_normalized_value(text).unwrap();
+        assert!((to_norm("sqr") - 2.0 / 3.0).abs() < 1e-6);
+        assert!((to_norm(" Sine ") - 0.0).abs() < 1e-6);
+        // A number still works, and the parameter keeps its float range.
+        assert!((to_norm("3") - 1.0).abs() < 1e-6);
+        assert!(wave.string_to_normalized_value("Pulse").is_none());
+        // A continuous parameter keeps its rounded number.
+        let other = by_key("attack_s");
+        assert!(other
+            .normalized_value_to_string(0.5, false)
+            .parse::<f32>()
+            .is_ok());
     }
 
     #[test]

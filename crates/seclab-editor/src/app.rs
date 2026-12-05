@@ -629,7 +629,7 @@ fn switch_widget(ui: &mut Ui, param: &Parameter, value: f32) -> Option<f32> {
             out = Some(switch_step(param, value, false));
         }
         ui.monospace(format!("{}/{}", idx + 1, values.len()));
-        ui.weak(format!("{:.3}", values[idx]));
+        ui.weak(widgets::value_text(param, values[idx]));
         if ui.small_button("▶").clicked() {
             out = Some(switch_step(param, value, true));
         }
@@ -1282,7 +1282,10 @@ impl EditorApp {
                 if response.drag_stopped() {
                     self.patch.end_gesture();
                 }
-                ui.weak(format!("{:.3}", self.patch.params(id)[i].value));
+                ui.weak(widgets::value_text(
+                    &slot.param,
+                    self.patch.params(id)[i].value,
+                ));
                 1
             }
             WidgetKind::Switch => {
@@ -2644,7 +2647,10 @@ impl EditorApp {
             } else {
                 format!("{} ({unit})", slot.param.name)
             });
-            ui.weak(format!("{:.3}", self.patch.params(node)[index].value));
+            ui.weak(widgets::value_text(
+                &slot.param,
+                self.patch.params(node)[index].value,
+            ));
         });
     }
 }
@@ -3632,6 +3638,34 @@ mod tests {
         let before = app.patch().graph().node_count();
         assert!(!app.load_factory_patch("No Such Synth"));
         assert_eq!(app.patch().graph().node_count(), before, "canvas untouched");
+    }
+
+    /// Every text the frame painted.
+    fn painted_texts(output: &egui::FullOutput) -> Vec<String> {
+        output
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                egui::Shape::Text(text) => Some(text.galley.text().to_owned()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_panel_prints_a_waveform_by_name() {
+        // The default patch is the Minitaur: VCO1 a saw, VCO2 a square — shown as the
+        // registry's position names, not as 1.000 / 2.000.
+        let mut app = EditorApp::new();
+        app.set_view_mode(ViewMode::Panel);
+        let ctx = egui::Context::default();
+        let mut texts = Vec::new();
+        for _ in 0..2 {
+            let output = ctx.run(egui::RawInput::default(), |ctx| app.render(ctx));
+            texts = painted_texts(&output);
+        }
+        assert!(texts.iter().any(|t| t == "Saw"), "{texts:?}");
+        assert!(texts.iter().any(|t| t == "Sqr"), "{texts:?}");
     }
 
     #[test]

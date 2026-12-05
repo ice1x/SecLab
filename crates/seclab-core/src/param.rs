@@ -58,6 +58,17 @@ impl Parameter {
         !self.choices.is_empty()
     }
 
+    /// The value of the position named `text` (trimmed, case-insensitive), or `None` when no
+    /// position has that name (or the parameter is continuous).
+    #[must_use]
+    pub fn choice_value(&self, text: &str) -> Option<f32> {
+        let text = text.trim();
+        self.choices
+            .iter()
+            .position(|c| c.eq_ignore_ascii_case(text))
+            .map(|i| self.min + i as f32)
+    }
+
     /// The name of the position `value` rounds to (clamped into range), or `None` for a
     /// continuous parameter.
     #[must_use]
@@ -146,6 +157,13 @@ mod tests {
             .collect();
         assert_eq!(labels, ["Sine", "Saw", "Square"]);
         assert_eq!(Parameter::choice("x", &["A"], 5).default, 0.0);
+        assert_eq!(p.choice_value("saw"), Some(1.0));
+        assert_eq!(p.choice_value(" Square "), Some(2.0));
+        assert_eq!(p.choice_value("Tri"), None);
+        assert_eq!(
+            Parameter::new("q", 0.0, 1.0, 0.5).choice_value("Sine"),
+            None
+        );
     }
 
     #[test]
