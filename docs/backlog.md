@@ -1140,10 +1140,17 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   the first note-on (macOS; the CLAP too) — now taken once at build time. The only audio-thread
   lock is that uncontended mutex (all note writers are on one thread). Locally: instrument
   PASS (3 clipping warnings, see 000279), effect PASS 0 warnings, at every block size
-- [ ] 000272 — **Cross-build + validation** — `cargo-zigbuild` for
+- [x] 000272 — **Cross-build + validation** — `cargo-zigbuild` for
   `armv7-unknown-linux-gnueabihf.2.31` and `aarch64-unknown-linux-gnu.2.31` (glibc ≤ 2.31, only
   libc/libm/libpthread/libdl/libgcc_s); a CI job builds both and runs the SDK's `validate.py`; the
   release ships the two template `.so` files 🧪
+  **Done:** `crates/seclab-mpc/cross-build.sh` (SDK CPU tuning: Cortex-A17 / Cortex-A55, stripped)
+  + `validate.sh` (real plugin folder; `params.json` from `host_sim dump` of the native build); CI
+  job `mpc / arm builds` (zig from PyPI in a venv, pinned SDK) uploads both `.so`; the release has
+  an `mpc` leg → `SecLab-<v>-MPC-templates.zip`. First CI run: `validate.py` 0 errors — 32-bit ARM
+  and 64-bit AArch64 shared objects, needed libs only libc/libm/libpthread/libdl (+ the loader),
+  max GLIBC 2.30, `VSTPluginMain` exported, manifest ↔ binary agree; 1 warning (no `version.xml`
+  — written with the skins, 000273/000276). Not yet run on the device (000277)
 - [ ] 000273 — **Skins from the Panel** — generate `Plugin Skins/TUI.json` + `Q-Links.json` from the
   patch's Panel layout in Rust (no Python at export time): pages of knobs/faders/switches, 16
   Q-Link assignments in banks of four (MPCs with fewer knobs page through them); output checked
