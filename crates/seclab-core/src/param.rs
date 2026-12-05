@@ -16,6 +16,11 @@ pub struct Parameter {
     pub max: f32,
     /// Default value (already clamped into range by [`Parameter::new`]).
     pub default: f32,
+    /// For a **discrete** parameter, the name of each position `min`, `min + 1`, … `max`
+    /// (a waveform's `Sine` / `Saw` / …); empty for a continuous parameter. Made by
+    /// [`Parameter::choice`]. Absent from serialized output when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<String>,
 }
 
 impl Parameter {
@@ -27,7 +32,39 @@ impl Parameter {
             min,
             max,
             default: default.clamp(min, max),
+            choices: Vec::new(),
         }
+    }
+
+    /// A discrete parameter over the positions `0..choices.len()`, named by `choices`, with
+    /// the `default` position (clamped into range).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `choices` is empty (a choice needs at least one position).
+    #[must_use]
+    pub fn choice(name: impl Into<String>, choices: &[&str], default: usize) -> Self {
+        assert!(!choices.is_empty(), "a choice parameter needs choices");
+        let max = (choices.len() - 1) as f32;
+        Self {
+            choices: choices.iter().map(|c| (*c).to_owned()).collect(),
+            ..Self::new(name, 0.0, max, default as f32)
+        }
+    }
+
+    /// Whether the parameter is discrete (has named positions).
+    #[must_use]
+    pub fn is_choice(&self) -> bool {
+        !self.choices.is_empty()
+    }
+
+    /// The name of the position `value` rounds to (clamped into range), or `None` for a
+    /// continuous parameter.
+    #[must_use]
+    pub fn choice_label(&self, value: f32) -> Option<&str> {
+        let last = self.choices.len().checked_sub(1)?;
+        let position = (self.clamp(value) - self.min).round().max(0.0) as usize;
+        self.choices.get(position.min(last)).map(String::as_str)
     }
 
     /// Clamps `value` into `[min, max]`.
@@ -89,6 +126,40 @@ mod tests {
         assert_eq!(p.denormalize(0.0), -6.0);
         assert_eq!(p.denormalize(1.0), 6.0);
         assert_eq!(p.denormalize(0.5), 0.0);
+    }
+
+    #[test]
+    fn a_choice_spans_its_positions_and_names_each() {
+        let p = Parameter::choice("waveform", &["Sine", "Saw", "Square"], 1);
+        assert_eq!((p.min, p.max, p.default), (0.0, 2.0, 1.0));
+        assert!(p.is_choice());
+        assert_eq!(p.choice_label(0.0), Some("Sine"));
+        assert_eq!(p.choice_label(1.4), Some("Saw"));
+        assert_eq!(p.choice_label(1.6), Some("Square"));
+        // Out of range clamps to the end positions.
+        assert_eq!(p.choice_label(-3.0), Some("Sine"));
+        assert_eq!(p.choice_label(9.0), Some("Square"));
+        // Evenly spaced host values land on every position in order (how hosts probe it).
+        let labels: Vec<_> = [0.0, 0.5, 1.0]
+            .iter()
+            .map(|&t| p.choice_label(p.denormalize(t)).unwrap())
+            .collect();
+        assert_eq!(labels, ["Sine", "Saw", "Square"]);
+        assert_eq!(Parameter::choice("x", &["A"], 5).default, 0.0);
+    }
+
+    #[test]
+    fn a_continuous_parameter_has_no_choices_and_serializes_without_them() {
+        let p = Parameter::new("gain", 0.0, 2.0, 1.0);
+        assert!(!p.is_choice());
+        assert_eq!(p.choice_label(1.0), None);
+        let text = ron::to_string(&p).unwrap();
+        assert!(!text.contains("choices"), "{text}");
+        let back: Parameter = ron::from_str(&text).unwrap();
+        assert_eq!(back, p);
+        let c = Parameter::choice("mode", &["Low", "High"], 0);
+        let back: Parameter = ron::from_str(&ron::to_string(&c).unwrap()).unwrap();
+        assert_eq!(back, c);
     }
 
     #[test]

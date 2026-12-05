@@ -4,8 +4,13 @@
 # folders on a drive, once as an instrument and once as an effect, at several block sizes.
 # The library finds its folder from its own path, so no environment variable is involved.
 #
+# It also checks that host_sim's parameter dump (names, kinds, choices) of the Juno CI
+# instrument and of the switch-test patch still equals the skin generator's golden inputs
+# (tests/fixtures/skins/params.json, …/switches/params.json); UPDATE_FIXTURES=1 rewrites them.
+#
 # Usage: host-sim.sh <path to host_sim> <path to libseclab_mpc.so | .dylib>
-# Exit status: non-zero if host_sim reports any failure or the folder identity is not reported.
+# Exit status: non-zero if host_sim reports any failure, the folder identity is not reported, or
+# a dump drifted from its fixture.
 set -euo pipefail
 
 host_sim=$1
@@ -29,6 +34,16 @@ JSON
     echo "$dir/VST/plugin.$ext"
 }
 
+# same_as_fixture <name> <dump> <fixture>: the dump equals the committed golden input.
+same_as_fixture() {
+    if [ -n "${UPDATE_FIXTURES:-}" ]; then
+        printf '%s\n' "$2" >"$3"
+    elif ! diff <(printf '%s\n' "$2") "$3"; then
+        echo "error: the $1 dump differs from $3 (regenerate with UPDATE_FIXTURES=1)"
+        exit 1
+    fi
+}
+
 # check <name> <isInstrument> <library>
 check() {
     echo "::group::$1 — dump"
@@ -49,6 +64,10 @@ check() {
 
 instrument=$(make_folder "Juno CI" instrument "SCi1" 0 "$here/../../examples/juno60.ron")
 effect=$(make_folder "Crusher CI" effect "SCe1" 2 "$here/tests/fixtures/crusher-fx.vbp")
+switches=$(make_folder "Switches CI" instrument "SCs1" 0 "$here/tests/fixtures/switches.vbp")
 check "Juno CI" true "$instrument"
 check "Crusher CI" false "$effect"
+fixtures="$here/tests/fixtures/skins"
+same_as_fixture "Juno CI" "$("$host_sim" "$instrument" dump)" "$fixtures/params.json"
+same_as_fixture "Switches CI" "$("$host_sim" "$switches" dump)" "$fixtures/switches/params.json"
 echo "host_sim: instrument and effect passed with no failures"

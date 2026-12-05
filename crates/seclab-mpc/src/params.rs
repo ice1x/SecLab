@@ -41,6 +41,8 @@ pub struct Param {
     pub min: f32,
     pub max: f32,
     pub default: f32,
+    /// A discrete parameter's position names (`min`, `min + 1`, …); empty when continuous.
+    pub choices: Vec<String>,
     value: AtomicU32,
 }
 
@@ -81,10 +83,23 @@ impl Param {
         }
     }
 
-    /// The value as screen text: at most 8 characters, as precise as fits.
+    /// Whether the parameter is discrete (has named positions).
+    #[must_use]
+    pub fn is_choice(&self) -> bool {
+        !self.choices.is_empty()
+    }
+
+    /// The value as screen text: a discrete parameter's position name (`Saw`), else the number
+    /// — at most 8 characters, as precise as fits. Hosts (and the SDK's `host_sim` / `gen_ui.py`)
+    /// read a parameter whose evenly spaced values show distinct names as a choice.
     #[must_use]
     pub fn display(&self) -> String {
-        format_value(self.plain(), self.max)
+        let value = self.plain();
+        if let Some(last) = self.choices.len().checked_sub(1) {
+            let position = (value - self.min).round().max(0.0) as usize;
+            return self.choices[position.min(last)].clone();
+        }
+        format_value(value, self.max)
     }
 }
 
@@ -251,6 +266,7 @@ impl ParamTable {
                 min: m.param.min,
                 max: m.param.max,
                 default: m.param.default,
+                choices: m.param.choices.clone(),
                 value: AtomicU32::new(m.param.default.to_bits()),
             })
             .collect();
@@ -405,6 +421,30 @@ mod tests {
         assert_eq!(format_value(0.5, 1.0), "0.500");
         assert_eq!(format_value(440.0, 20_000.0), "440.0");
         assert_eq!(format_value(-19_999.5, 20_000.0), "-19999.5");
+    }
+
+    #[test]
+    fn a_discrete_parameter_shows_its_position_name() {
+        let t = table();
+        let wave = t
+            .host_params()
+            .find(|p| p.key == "waveform")
+            .expect("the Minitaur VCOs have a waveform");
+        assert!(wave.is_choice());
+        // Evenly spaced host values show each name once, in order — a host reads a choice.
+        let n = wave.choices.len();
+        let shown: Vec<String> = (0..n)
+            .map(|k| {
+                wave.set_normalized(k as f32 / (n - 1) as f32);
+                wave.display()
+            })
+            .collect();
+        assert_eq!(shown, ["Sine", "Saw", "Sqr", "Tri"]);
+        wave.set_normalized(0.4); // 1.2 → Saw
+        assert_eq!(wave.display(), "Saw");
+        let cutoff = t.host_params().find(|p| p.key == "base_hz").unwrap();
+        assert!(!cutoff.is_choice());
+        assert!(cutoff.display().parse::<f32>().is_ok());
     }
 
     #[test]

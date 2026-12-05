@@ -13,11 +13,12 @@
 //! parameters (see [`crate::params`]) and so never appear.
 //!
 //!
-//! Controls ([`panel_looks`]): each is drawn the way the Panel draws it — a film-strip **knob**
+//! Controls ([`panel_controls`]): each is drawn the way the Panel draws it — a film-strip **knob**
 //! or **fader** from the SDK's `mpc-red` UI kit (its PNGs ship in `ui-kit/` and are copied into
 //! `Plugin Skins/` as used), or the MPC's generic **slider** where the inspector says slider.
-//! A range symmetric about zero is drawn centre-zero (bipolar). Discrete parameters (switches,
-//! menus) are not generated yet: a Panel switch is a knob here.
+//! A range symmetric about zero is drawn centre-zero (bipolar). A discrete parameter shows its
+//! position names (`replacementStrings`) with a menu of them; as a Panel switch it is a toggle
+//! or segment buttons (see [`panel_controls`]).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -56,7 +57,7 @@ const KIT_FRAMES: i64 = 127;
 const KIT_KNOB: i32 = 90;
 /// The SDK's pre-rendered `mpc-red` UI-kit files SecLab draws with (`ui-kit/mpc-red/`, MIT; see
 /// `NOTICE`). CI checks they are byte-identical to the pinned SDK's.
-const KIT: [(&str, &[u8]); 4] = [
+const KIT: [(&str, &[u8]); 12] = [
     (
         "knob_uni.png",
         include_bytes!("../ui-kit/mpc-red/knob_uni.png"),
@@ -73,7 +74,51 @@ const KIT: [(&str, &[u8]); 4] = [
         "fader_h_bi.png",
         include_bytes!("../ui-kit/mpc-red/fader_h_bi.png"),
     ),
+    (
+        "toggle_on.png",
+        include_bytes!("../ui-kit/mpc-red/toggle_on.png"),
+    ),
+    (
+        "toggle_off.png",
+        include_bytes!("../ui-kit/mpc-red/toggle_off.png"),
+    ),
+    (
+        "seg2_on.png",
+        include_bytes!("../ui-kit/mpc-red/seg2_on.png"),
+    ),
+    (
+        "seg2_off.png",
+        include_bytes!("../ui-kit/mpc-red/seg2_off.png"),
+    ),
+    (
+        "seg3_on.png",
+        include_bytes!("../ui-kit/mpc-red/seg3_on.png"),
+    ),
+    (
+        "seg3_off.png",
+        include_bytes!("../ui-kit/mpc-red/seg3_off.png"),
+    ),
+    (
+        "seg4_on.png",
+        include_bytes!("../ui-kit/mpc-red/seg4_on.png"),
+    ),
+    (
+        "seg4_off.png",
+        include_bytes!("../ui-kit/mpc-red/seg4_off.png"),
+    ),
 ];
+
+/// Segment buttons of an n-way switch: (button width, x of each button in the slot).
+fn segments(n: usize) -> (i32, &'static [i32]) {
+    match n {
+        2 => (122, &[15, 141]),
+        3 => (80, &[15, 99, 183]),
+        _ => (58, &[15, 77, 139, 201]),
+    }
+}
+
+/// Most positions a switch shows as segment buttons; a longer list is a knob with a menu.
+pub const MAX_SWITCH_CHOICES: usize = 4;
 
 /// How a control is drawn on the MPC.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -84,13 +129,19 @@ pub enum Widget {
     Knob,
     /// A 248-pixel horizontal film-strip fader under a name / value header.
     Fader,
+    /// An on/off pill toggle (a two-position parameter that reads as off / on).
+    Toggle,
+    /// Two to four segment buttons captioned with the position names.
+    Segments(usize),
 }
 
-/// One host parameter's control: its widget, and whether it is drawn centre-zero.
+/// One host parameter's control: its widget, whether it is drawn centre-zero, and whether a
+/// double-tap opens the list of its positions (a discrete parameter) instead of the knob view.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Look {
     pub widget: Widget,
     pub bipolar: bool,
+    pub menu: bool,
 }
 
 impl Look {
@@ -98,29 +149,68 @@ impl Look {
     pub const SLIDER: Self = Self {
         widget: Widget::Slider,
         bipolar: false,
+        menu: false,
     };
 
     /// The `gen_ui.py` component definition this control instantiates.
     fn definition(self) -> &'static str {
-        match (self.widget, self.bipolar) {
-            (Widget::Slider, _) => "sliderWithFocus",
-            (Widget::Knob, false) => "knobUni",
-            (Widget::Knob, true) => "knobBi",
-            (Widget::Fader, false) => "faderUni",
-            (Widget::Fader, true) => "faderBi",
+        match (self.widget, self.bipolar, self.menu) {
+            (Widget::Toggle, ..) => "toggle",
+            (Widget::Segments(2), ..) => "radio2",
+            (Widget::Segments(3), ..) => "radio3",
+            (Widget::Segments(_), ..) => "radio4",
+            (Widget::Slider, _, false) => "sliderWithFocus",
+            (Widget::Slider, _, true) => "sliderWithFocusMenu",
+            (Widget::Knob, false, false) => "knobUni",
+            (Widget::Knob, true, false) => "knobBi",
+            (Widget::Knob, false, true) => "knobUniMenu",
+            (Widget::Knob, true, true) => "knobBiMenu",
+            (Widget::Fader, false, false) => "faderUni",
+            (Widget::Fader, true, false) => "faderBi",
+            (Widget::Fader, false, true) => "faderUniMenu",
+            (Widget::Fader, true, true) => "faderBiMenu",
         }
     }
 }
 
-/// The kit file a component definition draws with.
-fn kit_file(definition: &str) -> Option<&'static str> {
-    match definition {
-        "knobUni" => Some("knob_uni.png"),
-        "knobBi" => Some("knob_bi.png"),
-        "faderUni" => Some("fader_h_uni.png"),
-        "faderBi" => Some("fader_h_bi.png"),
-        _ => None,
+/// A host parameter as the skin shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Control {
+    /// The parameter's host name.
+    pub name: String,
+    pub look: Look,
+    /// A discrete parameter's position names (its `replacementStrings`); empty when continuous.
+    pub choices: Vec<String>,
+}
+
+/// The kit files a component definition draws with.
+fn kit_files(definition: &str) -> &'static [&'static str] {
+    match definition.trim_end_matches("Menu") {
+        "knobUni" => &["knob_uni.png"],
+        "knobBi" => &["knob_bi.png"],
+        "faderUni" => &["fader_h_uni.png"],
+        "faderBi" => &["fader_h_bi.png"],
+        "toggle" => &["toggle_on.png", "toggle_off.png"],
+        "radio2" => &["seg2_on.png", "seg2_off.png"],
+        "radio3" => &["seg3_on.png", "seg3_off.png"],
+        "radio4" => &["seg4_on.png", "seg4_off.png"],
+        _ => &[],
     }
+}
+
+/// Whether two position names read as off / on — the pairs the SDK's `host_sim` reports as a
+/// `bool` parameter (and `gen_ui.py` then draws as a toggle).
+fn is_bool_pair(off: &str, on: &str) -> bool {
+    const PAIRS: [(&str, &str); 6] = [
+        ("off", "on"),
+        ("no", "yes"),
+        ("false", "true"),
+        ("disabled", "enabled"),
+        ("inactive", "active"),
+        ("0", "1"),
+    ];
+    let (off, on) = (off.trim().to_lowercase(), on.trim().to_lowercase());
+    PAIRS.iter().any(|&(a, b)| off == a && on == b)
 }
 
 /// One tab: a name and its 16 slots in reading order, each a host parameter index or empty.
@@ -186,31 +276,49 @@ pub fn panel_pages(doc: &ProjectDoc, table: &ParamTable) -> Vec<Page> {
 
 /// Each host parameter's control, as the Panel draws it: the control type set in the structure
 /// inspector (by default a fader for an envelope segment, a knob otherwise —
-/// [`seclab_project::default_widget_label`]). A Panel slider is the MPC's generic slider; a
-/// switch or XY pad is a knob until discrete parameters get switches. Bipolar = the parameter's
-/// range is symmetric about zero (a detune, a modulation amount, a pan).
+/// [`seclab_project::default_widget_label`]). A Panel slider is the MPC's generic slider; an XY
+/// pad is a knob. Bipolar = the parameter's range is symmetric about zero (a detune, a
+/// modulation amount, a pan).
+///
+/// A discrete parameter (a waveform, a filter type) shows its position names and opens a menu
+/// of them on double-tap; set to *switch* on the Panel it is an on/off toggle (two positions
+/// reading off / on) or two to four segment buttons — a longer list stays a knob with the menu.
 #[must_use]
-pub fn panel_looks(doc: &ProjectDoc, table: &ParamTable) -> Vec<Look> {
+pub fn panel_controls(doc: &ProjectDoc, table: &ParamTable) -> Vec<Control> {
     table
         .host_params()
         .map(|p| {
-            let widget = match doc.node_widget_label(p.node, p.index, &p.key) {
+            let label = doc.node_widget_label(p.node, p.index, &p.key);
+            let n = p.choices.len();
+            let widget = match label {
                 "slider" => Widget::Slider,
                 "fader" => Widget::Fader,
+                "switch" if n == 1 || (n == 2 && is_bool_pair(&p.choices[0], &p.choices[1])) => {
+                    Widget::Toggle
+                }
+                "switch" if (2..=MAX_SWITCH_CHOICES).contains(&n) => Widget::Segments(n),
                 _ => Widget::Knob,
             };
-            let bipolar = p.min < 0.0 && (p.min + p.max).abs() <= 1e-6 * p.max.abs();
-            Look { widget, bipolar }
+            let bipolar = n == 0 && p.min < 0.0 && (p.min + p.max).abs() <= 1e-6 * p.max.abs();
+            Control {
+                name: p.name.clone(),
+                look: Look {
+                    widget,
+                    bipolar,
+                    menu: n > 0,
+                },
+                choices: p.choices.clone(),
+            }
         })
         .collect()
 }
 
 /// The component definitions `pages` use, in first-use order, with the generic slider always
 /// present (first when no control uses it) — `gen_ui.py`'s order.
-fn definitions(pages: &[Page], looks: &[Look]) -> Vec<&'static str> {
+fn definitions(pages: &[Page], controls: &[Control]) -> Vec<&'static str> {
     let mut used: Vec<&'static str> = Vec::new();
     for &index in pages.iter().flat_map(|p| p.slots.iter().flatten()) {
-        let definition = look_of(looks, index).definition();
+        let definition = look_of(controls, index).definition();
         if !used.contains(&definition) {
             used.push(definition);
         }
@@ -221,8 +329,8 @@ fn definitions(pages: &[Page], looks: &[Look]) -> Vec<&'static str> {
     used
 }
 
-fn look_of(looks: &[Look], index: usize) -> Look {
-    looks.get(index).copied().unwrap_or(Look::SLIDER)
+fn look_of(controls: &[Control], index: usize) -> Look {
+    controls.get(index).map_or(Look::SLIDER, |c| c.look)
 }
 
 /// A module's tab name: the first word of its kind, numbered when the patch has several
@@ -253,11 +361,10 @@ fn module_tag(doc: &ProjectDoc, node: NodeId) -> String {
     tag.chars().take(TAB_NAME_LEN).collect()
 }
 
-/// `TUI.json` for `pages`; `names[i]` / `looks[i]` are host parameter `i`'s name and control
-/// (a missing look is the generic slider).
+/// `TUI.json` for `pages`; `controls[i]` is host parameter `i`.
 #[must_use]
-pub fn tui_json(pages: &[Page], names: &[String], looks: &[Look]) -> String {
-    let mut defs: Vec<J> = definitions(pages, looks)
+pub fn tui_json(pages: &[Page], controls: &[Control]) -> String {
+    let mut defs: Vec<J> = definitions(pages, controls)
         .into_iter()
         .map(|d| kv(d, component(d)))
         .collect();
@@ -284,7 +391,7 @@ pub fn tui_json(pages: &[Page], names: &[String], looks: &[Look]) -> String {
                 ("tabName", s(&page.name)),
                 ("fnKeyIndex", J::Int(ti as i64)),
                 ("fnKeySubIndex", J::Int(0)),
-                ("componentDefinition", tab_component(page, names, looks)),
+                ("componentDefinition", tab_component(page, controls)),
                 (
                     "qlinkBoundsData",
                     J::Arr(qlink_rects(page).into_iter().map(J::Str).collect()),
@@ -302,8 +409,7 @@ pub fn tui_json(pages: &[Page], names: &[String], looks: &[Look]) -> String {
                 ("localComponentDefinitions", J::Arr(defs)),
             ]),
         ),
-        // Only discrete parameters get replacement strings; SecLab's are all continuous.
-        ("replacementStrings", J::Arr(vec![])),
+        ("replacementStrings", replacement_strings(pages, controls)),
         ("info", complete_description()),
         ("tabs", J::Arr(tabs)),
     ]);
@@ -393,19 +499,24 @@ pub fn write(
             pages.len()
         )));
     }
-    let names: Vec<String> = table.host_params().map(|p| p.name.clone()).collect();
-    let looks = panel_looks(doc, table);
+    let controls = panel_controls(doc, table);
     let skins = folder.join(SKINS_DIR);
     std::fs::create_dir_all(&skins)?;
-    for file in definitions(&pages, &looks).into_iter().filter_map(kit_file) {
+    for &file in definitions(&pages, &controls)
+        .into_iter()
+        .flat_map(kit_files)
+    {
         let (_, bytes) = KIT
             .iter()
             .find(|(name, _)| *name == file)
             .expect("every kit file a definition draws with is embedded");
         std::fs::write(skins.join(file), bytes)?;
     }
-    std::fs::write(skins.join("TUI.json"), tui_json(&pages, &names, &looks))?;
-    std::fs::write(skins.join("Q-Links.json"), qlinks_json(&pages, names.len()))?;
+    std::fs::write(skins.join("TUI.json"), tui_json(&pages, &controls))?;
+    std::fs::write(
+        skins.join("Q-Links.json"),
+        qlinks_json(&pages, controls.len()),
+    )?;
     std::fs::write(folder.join("version.xml"), version_xml(version))?;
     Ok(pages.len())
 }
@@ -515,14 +626,21 @@ fn entry(e: Entry<'_>) -> J {
 
 /// The reusable component a definition name stands for.
 fn component(definition: &str) -> J {
-    let overlay = if definition.contains("Bi") {
+    let base = definition.trim_end_matches("Menu");
+    let overlay = if base != definition {
+        "menu overlay"
+    } else if definition.contains("Bi") {
         "knob overlay bipolar"
     } else {
         "knob overlay"
     };
-    match (definition, kit_file(definition)) {
-        ("knobUni" | "knobBi", Some(file)) => knob_component(file, overlay),
-        ("faderUni" | "faderBi", Some(file)) => fader_component(file, overlay),
+    match (base, kit_files(base)) {
+        ("knobUni" | "knobBi", [file]) => knob_component(file, overlay),
+        ("faderUni" | "faderBi", [file]) => fader_component(file, overlay),
+        ("toggle", _) => toggle_component(overlay),
+        ("radio2", _) => radio_component(2, overlay),
+        ("radio3", _) => radio_component(3, overlay),
+        ("radio4", _) => radio_component(4, overlay),
         _ => slider_component(overlay),
     }
 }
@@ -560,12 +678,79 @@ fn focus_child() -> J {
     })
 }
 
-fn control_actions(overlay: &str) -> Vec<J> {
-    vec![
-        action("Mouse Down", "Q-Link", "Data", ""),
-        action("Double Click", "Show Overlay", "Data", overlay),
-        action("Enter Pressed", "Show Overlay", "Data", overlay),
-    ]
+fn control_actions(overlay: &str, double_click: bool) -> Vec<J> {
+    let mut actions = vec![action("Mouse Down", "Q-Link", "Data", "")];
+    if double_click {
+        actions.push(action("Double Click", "Show Overlay", "Data", overlay));
+    }
+    actions.push(action("Enter Pressed", "Show Overlay", "Data", overlay));
+    actions
+}
+
+fn button_data(on: &str, off: &str, id: i64, group: i64) -> J {
+    obj(vec![
+        ("version", J::Int(2)),
+        ("onImage", s(on)),
+        ("offImage", s(off)),
+        ("buttonId", J::Int(id)),
+        ("numButtonsInGroup", J::Int(group)),
+        ("handleName", s("Data")),
+        ("gestureBehaviour", s("Instant")),
+    ])
+}
+
+/// An on/off switch: name and value text on the left, a pill toggle on the right.
+fn toggle_component(overlay: &str) -> J {
+    let children = vec![
+        focus_child(),
+        child(
+            "name",
+            "Label",
+            label_data("Name", MUTED, 26.0, "left", None),
+            "15 12 170 36".into(),
+        ),
+        child(
+            "value",
+            "Label",
+            label_data("Value", TEXT, 30.0, "left", None),
+            "15 52 170 42".into(),
+        ),
+        child(
+            "toggle",
+            "Button",
+            button_data("toggle_on.png", "toggle_off.png", 1, 1),
+            "186 20 84 68".into(),
+        ),
+    ];
+    component_definition(control_actions(overlay, false), children, "00000000", false)
+}
+
+/// An n-way switch: the name on top, n segment buttons below (captioned by the tab).
+fn radio_component(n: usize, overlay: &str) -> J {
+    let (width, xs) = segments(n);
+    let mut children = vec![
+        focus_child(),
+        child(
+            "name",
+            "Label",
+            label_data("Name", MUTED, 24.0, "left", None),
+            "15 8 248 34".into(),
+        ),
+    ];
+    for (i, x) in xs.iter().enumerate() {
+        children.push(child(
+            &format!("seg {i}"),
+            "Button",
+            button_data(
+                &format!("seg{n}_on.png"),
+                &format!("seg{n}_off.png"),
+                i as i64,
+                n as i64,
+            ),
+            format!("{x} 54 {width} 40"),
+        ));
+    }
+    component_definition(control_actions(overlay, false), children, "00000000", false)
 }
 
 fn slider_component(overlay: &str) -> J {
@@ -576,7 +761,7 @@ fn slider_component(overlay: &str) -> J {
         "15 15 248 77".into(),
     );
     component_definition(
-        control_actions(overlay),
+        control_actions(overlay, true),
         vec![focus_child(), slider],
         "00000000",
         false,
@@ -598,8 +783,14 @@ fn filmstrip_data(image: &str, horizontal: bool) -> J {
     obj(pairs)
 }
 
-fn label_data(label_type: &str, colour: &str, height: f64, justification: &str) -> J {
-    obj(vec![
+fn label_data(
+    label_type: &str,
+    colour: &str,
+    height: f64,
+    justification: &str,
+    text: Option<&str>,
+) -> J {
+    let mut pairs = vec![
         ("version", J::Int(1)),
         (
             "textStyle",
@@ -621,7 +812,11 @@ fn label_data(label_type: &str, colour: &str, height: f64, justification: &str) 
         ),
         ("type", s(label_type)),
         ("handleName", s("Data")),
-    ])
+    ];
+    if let Some(text) = text {
+        pairs.push(("text", s(text)));
+    }
+    obj(pairs)
 }
 
 /// A film-strip knob centred in the slot's height, the name and value to its right.
@@ -639,17 +834,17 @@ fn knob_component(image: &str, overlay: &str) -> J {
         child(
             "name",
             "Label",
-            label_data("Name", MUTED, 26.0, "left"),
+            label_data("Name", MUTED, 26.0, "left", None),
             format!("{tx} 12 {tw} 36"),
         ),
         child(
             "value",
             "Label",
-            label_data("Value", TEXT, 30.0, "left"),
+            label_data("Value", TEXT, 30.0, "left", None),
             format!("{tx} 52 {tw} 42"),
         ),
     ];
-    component_definition(control_actions(overlay), children, "00000000", false)
+    component_definition(control_actions(overlay, true), children, "00000000", false)
 }
 
 /// A horizontal film-strip fader under a name / value header.
@@ -659,13 +854,13 @@ fn fader_component(image: &str, overlay: &str) -> J {
         child(
             "name",
             "Label",
-            label_data("Name", MUTED, 24.0, "left"),
+            label_data("Name", MUTED, 24.0, "left", None),
             "15 8 135 34".into(),
         ),
         child(
             "value",
             "Label",
-            label_data("Value", TEXT, 26.0, "right"),
+            label_data("Value", TEXT, 26.0, "right", None),
             "150 8 113 34".into(),
         ),
         child(
@@ -675,7 +870,7 @@ fn fader_component(image: &str, overlay: &str) -> J {
             "15 54 248 36".into(),
         ),
     ];
-    component_definition(control_actions(overlay), children, "00000000", false)
+    component_definition(control_actions(overlay, true), children, "00000000", false)
 }
 
 fn focus_lost() -> J {
@@ -714,27 +909,74 @@ fn overlay_component(type_name: &str, data: J) -> J {
     component_definition(vec![], vec![overlay], FONT_BACKGROUND, true)
 }
 
-fn tab_component(page: &Page, names: &[String], looks: &[Look]) -> J {
-    let children = page
-        .slots
-        .iter()
-        .enumerate()
-        .filter_map(|(i, slot)| {
-            let index = (*slot)?;
-            let (row, col) = (i / 4, i % 4);
-            Some(entry(Entry {
-                name: names.get(index).map_or("", String::as_str),
-                type_name: look_of(looks, index).definition(),
-                data: obj(vec![("version", J::Int(1)), ("handleName", s("Data"))]),
-                bounds: format!("{} {} {SLOT_W} {SLOT_H}", SLOT_X[col], SLOT_Y[row]),
-                accepts_focus: "Yes",
-                show_invalid: "Hide",
-                when_visible: "Always",
-                remap: Some(("Data", format!("Parameter {index}"))),
-            }))
-        })
-        .collect();
+fn tab_component(page: &Page, controls: &[Control]) -> J {
+    let mut children = Vec::new();
+    for (i, slot) in page.slots.iter().enumerate() {
+        let Some(index) = *slot else { continue };
+        let (row, col) = (i / 4, i % 4);
+        let control = controls.get(index);
+        let name = control.map_or("", |c| c.name.as_str());
+        let look = look_of(controls, index);
+        children.push(entry(Entry {
+            name,
+            type_name: look.definition(),
+            data: obj(vec![("version", J::Int(1)), ("handleName", s("Data"))]),
+            bounds: format!("{} {} {SLOT_W} {SLOT_H}", SLOT_X[col], SLOT_Y[row]),
+            accepts_focus: "Yes",
+            show_invalid: "Hide",
+            when_visible: "Always",
+            remap: Some(("Data", format!("Parameter {index}"))),
+        }));
+        // Segment captions live in the tab (the definition is shared by every n-way switch).
+        if let (Widget::Segments(n), Some(control)) = (look.widget, control) {
+            let (width, xs) = segments(n);
+            for (ci, (choice, x)) in control.choices.iter().zip(xs).enumerate() {
+                children.push(entry(Entry {
+                    name: &format!("{name} seg {ci}"),
+                    type_name: "Label",
+                    data: label_data(
+                        "Text",
+                        TEXT,
+                        22.0,
+                        "horizontallyCentred verticallyCentred",
+                        Some(choice),
+                    ),
+                    bounds: format!("{} {} {width} 40", SLOT_X[col] + x, SLOT_Y[row] + 54),
+                    accepts_focus: "No",
+                    show_invalid: "Hide",
+                    when_visible: "Always",
+                    remap: None,
+                }));
+            }
+        }
+    }
     component_definition(vec![], children, FONT_BACKGROUND, false)
+}
+
+/// `replacementStrings`: the position names of every discrete parameter a control shows, in
+/// parameter order.
+fn replacement_strings(pages: &[Page], controls: &[Control]) -> J {
+    let mut shown: Vec<usize> = pages
+        .iter()
+        .flat_map(|p| p.slots.iter().flatten().copied())
+        .collect();
+    shown.sort_unstable();
+    shown.dedup();
+    J::Arr(
+        shown
+            .into_iter()
+            .filter_map(|i| {
+                let control = controls.get(i).filter(|c| !c.choices.is_empty())?;
+                Some(obj(vec![
+                    ("key", J::Str(format!("Parameter {i}"))),
+                    (
+                        "value",
+                        J::Arr(control.choices.iter().map(|c| s(c)).collect()),
+                    ),
+                ]))
+            })
+            .collect(),
+    )
 }
 
 /// One rectangle per grid column holding a control, enclosing that column's controls.
@@ -872,14 +1114,28 @@ mod tests {
         std::fs::read_to_string(path).unwrap()
     }
 
-    /// Parameter names from the fixture `params.json` (what `host_sim dump` reported).
-    fn fixture_names() -> Vec<String> {
-        let v: serde_json::Value = serde_json::from_str(&fixture("params.json")).unwrap();
+    /// The controls `gen_ui.py` reads from a fixture `params.json` (what `host_sim dump`
+    /// reported): name, and the position names of a `choice` / `bool` parameter.
+    fn fixture_controls(params_json: &str) -> Vec<Control> {
+        let v: serde_json::Value = serde_json::from_str(&fixture(params_json)).unwrap();
         v["params"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|p| p["name"].as_str().unwrap().to_owned())
+            .map(|p| Control {
+                name: p["name"].as_str().unwrap().to_owned(),
+                look: Look::SLIDER,
+                choices: if matches!(p["kind"].as_str(), Some("choice" | "bool")) {
+                    p["choices"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|c| c.as_str().unwrap().to_owned())
+                        .collect()
+                } else {
+                    Vec::new()
+                },
+            })
             .collect()
     }
 
@@ -893,51 +1149,142 @@ mod tests {
         (doc, table)
     }
 
+    /// A patch made to exercise every switch form (the CI host-simulator run dumps it as
+    /// "Switches CI" into `tests/fixtures/skins/switches/params.json`): noise → waveshaper →
+    /// shelf EQ → biquad → output, plus an LFO, with the Panel's control types set so the skin
+    /// has a toggle, 2-, 3- and 4-way segments, a five-way list as a knob with a menu, and a
+    /// discrete slider and fader.
+    fn switches_patch() -> ProjectDoc {
+        use seclab_core::PortId;
+        let registry = Registry::with_builtins();
+        let mut g = seclab_core::Graph::new();
+        let mut add = |kind: &str| g.add_node(registry.graph_node(kind).unwrap());
+        let (noise, shaper, shelf, filter, lfo, out) = (
+            add("noise"),
+            add("waveshaper"),
+            add("shelf-eq"),
+            add("biquad"),
+            add("lfo"),
+            add("audio-out"),
+        );
+        for (a, b) in [
+            (noise, shaper),
+            (shaper, shelf),
+            (shelf, filter),
+            (filter, out),
+        ] {
+            g.connect(a, PortId(0), b, PortId(0)).unwrap();
+        }
+        let mut doc = ProjectDoc::from_graph(&g);
+        let w = |labels: &[&str]| labels.iter().map(|l| (*l).to_owned()).collect::<Vec<_>>();
+        // noise: kind (2-way), level.
+        assert!(doc.set_node_widgets(noise, w(&["switch", "fader"])));
+        // waveshaper: shape (3-way).
+        assert!(doc.set_node_widgets(shaper, w(&["switch"])));
+        // shelf EQ: mode as a slider (a discrete slider gets the menu).
+        assert!(doc.set_node_widgets(shelf, w(&["slider"])));
+        // biquad: kind as a fader.
+        assert!(doc.set_node_widgets(filter, w(&["fader"])));
+        // LFO: waveform (4-way), sync (on/off toggle), freq, bpm, division (five: a knob + menu).
+        assert!(doc.set_node_widgets(lfo, w(&["switch", "switch", "knob", "knob", "switch"])));
+        doc
+    }
+
+    /// `(ui.json, TUI.json, Q-Links.json)` the Rust port makes for a patch's Panel.
+    fn panel_files(doc: &ProjectDoc) -> (String, String, String) {
+        let table = ParamTable::for_doc(doc, &Registry::with_builtins());
+        let pages = panel_pages(doc, &table);
+        let controls = panel_controls(doc, &table);
+        (
+            ui_json(&pages, &controls),
+            tui_json(&pages, &controls),
+            qlinks_json(&pages, controls.len()),
+        )
+    }
+
+    /// Checks (or with `UPDATE_FIXTURES` rewrites) a golden layout: `<dir>/panel-ui.json` is
+    /// the Panel layout written as gen_ui.py's ui.json; `<dir>/panel-TUI.json` and
+    /// `<dir>/panel-Q-Links.json` are what gen_ui.py made of it (CI regenerates them).
+    fn check_golden(doc: &ProjectDoc, dir: &str) {
+        let (ui, tui, qlinks) = panel_files(doc);
+        let names: Vec<String> =
+            panel_controls(doc, &ParamTable::for_doc(doc, &Registry::with_builtins()))
+                .into_iter()
+                .map(|c| c.name)
+                .collect();
+        let dumped: Vec<String> = fixture_controls(&format!("{dir}params.json"))
+            .into_iter()
+            .map(|c| c.name)
+            .collect();
+        assert_eq!(names, dumped, "{dir}params.json is this patch's dump");
+        if std::env::var_os("UPDATE_FIXTURES").is_some() {
+            let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures/skins")
+                .join(format!("{dir}panel-ui.json"));
+            std::fs::write(path, &ui).unwrap();
+        }
+        assert_eq!(ui, fixture(&format!("{dir}panel-ui.json")));
+        assert_eq!(tui, fixture(&format!("{dir}panel-TUI.json")));
+        assert_eq!(qlinks, fixture(&format!("{dir}panel-Q-Links.json")));
+    }
+
     #[test]
     fn the_auto_layout_is_byte_identical_to_the_sdk_generator() {
-        let names = fixture_names();
-        let pages = auto_pages(names.len());
-        assert_eq!(tui_json(&pages, &names, &[]), fixture("TUI.json"));
-        assert_eq!(qlinks_json(&pages, names.len()), fixture("Q-Links.json"));
+        let controls = fixture_controls("params.json");
+        let pages = auto_pages(controls.len());
+        assert_eq!(tui_json(&pages, &controls), fixture("TUI.json"));
+        assert_eq!(qlinks_json(&pages, controls.len()), fixture("Q-Links.json"));
     }
 
     #[test]
     fn the_panel_layout_is_byte_identical_to_the_sdk_generator_given_it_as_ui_json() {
-        // `panel-ui.json` is the layout below written as gen_ui.py's ui.json; `panel-TUI.json`
-        // and `panel-Q-Links.json` are what gen_ui.py made of it.
-        let (doc, table) = example("juno60");
-        let names: Vec<String> = table.host_params().map(|p| p.name.clone()).collect();
-        assert_eq!(names, fixture_names(), "the fixture params are juno60's");
-        let pages = panel_pages(&doc, &table);
-        let looks = panel_looks(&doc, &table);
+        check_golden(&example("juno60").0, "");
+    }
+
+    #[test]
+    fn switches_are_byte_identical_to_the_sdk_generator() {
+        check_golden(&switches_patch(), "switches/");
+    }
+
+    #[test]
+    fn the_switches_fixture_patch_matches_its_builder() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/switches.vbp");
+        let ron = seclab_project::to_ron(&switches_patch()).unwrap();
         if std::env::var_os("UPDATE_FIXTURES").is_some() {
-            let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/skins");
-            std::fs::write(dir.join("panel-ui.json"), ui_json(&pages, &names, &looks)).unwrap();
+            std::fs::write(&path, &ron).unwrap();
         }
-        assert_eq!(ui_json(&pages, &names, &looks), fixture("panel-ui.json"));
-        assert_eq!(tui_json(&pages, &names, &looks), fixture("panel-TUI.json"));
         assert_eq!(
-            qlinks_json(&pages, names.len()),
-            fixture("panel-Q-Links.json")
+            std::fs::read_to_string(&path).unwrap(),
+            ron,
+            "regenerate with UPDATE_FIXTURES=1"
         );
     }
 
-    /// gen_ui.py's `ui.json` for `pages` (only used to produce the golden files): a slider is a
-    /// plain name, a knob / fader an object with its widget and explicit polarity.
-    fn ui_json(pages: &[Page], names: &[String], looks: &[Look]) -> String {
+    /// gen_ui.py's `ui.json` for `pages` (only used to produce the golden files): a plain slider
+    /// is the parameter's name; anything else an object with its widget, a discrete
+    /// parameter's menu overlay, and a knob's / fader's explicit polarity.
+    fn ui_json(pages: &[Page], controls: &[Control]) -> String {
         let control = |i: usize| {
-            let look = look_of(looks, i);
+            let look = look_of(controls, i);
+            let name = s(&controls[i].name);
             let widget = match look.widget {
-                Widget::Slider => return s(&names[i]),
+                Widget::Slider if !look.menu => return name,
+                Widget::Toggle | Widget::Segments(_) => {
+                    return obj(vec![("param", name), ("widget", s("switch"))]);
+                }
+                Widget::Slider => "slider",
                 Widget::Knob => "knob",
                 Widget::Fader => "fader",
             };
-            let polarity = if look.bipolar { "bipolar" } else { "unipolar" };
-            obj(vec![
-                ("param", s(&names[i])),
-                ("widget", s(widget)),
-                ("polarity", s(polarity)),
-            ])
+            let mut pairs = vec![("param", name), ("widget", s(widget))];
+            if look.menu {
+                pairs.push(("overlay", s("menu")));
+            }
+            if widget != "slider" {
+                let polarity = if look.bipolar { "bipolar" } else { "unipolar" };
+                pairs.push(("polarity", s(polarity)));
+            }
+            obj(pairs)
         };
         let pages = pages
             .iter()
@@ -994,34 +1341,46 @@ mod tests {
         }
     }
 
+    fn look(widget: Widget, bipolar: bool, menu: bool) -> Look {
+        Look {
+            widget,
+            bipolar,
+            menu,
+        }
+    }
+
+    /// The control of `kind`.`key` in `doc`.
+    fn control_of(doc: &ProjectDoc, kind: &str, key: &str) -> Control {
+        let table = ParamTable::for_doc(doc, &Registry::with_builtins());
+        let i = table
+            .host_params()
+            .position(|p| doc.node(p.node).unwrap().kind == kind && p.key == key)
+            .unwrap();
+        panel_controls(doc, &table).swap_remove(i)
+    }
+
     #[test]
     fn controls_are_drawn_as_the_panel_draws_them() {
         let (mut doc, _) = example("juno60");
-        let registry = Registry::with_builtins();
-        let look = |doc: &ProjectDoc, kind: &str, key: &str| {
-            let table = ParamTable::for_doc(doc, &registry);
-            let looks = panel_looks(doc, &table);
-            let i = table
-                .host_params()
-                .position(|p| doc.node(p.node).unwrap().kind == kind && p.key == key)
-                .unwrap();
-            looks[i]
-        };
-        let knob = |bipolar| Look {
-            widget: Widget::Knob,
-            bipolar,
-        };
         // Defaults: envelope segments are faders, the rest knobs; ranges symmetric about zero
         // (a detune) are centre-zero.
+        let l = |doc: &ProjectDoc, kind, key| control_of(doc, kind, key).look;
         assert_eq!(
-            look(&doc, "adsr", "attack_s"),
-            Look {
-                widget: Widget::Fader,
-                bipolar: false
-            }
+            l(&doc, "adsr", "attack_s"),
+            look(Widget::Fader, false, false)
         );
-        assert_eq!(look(&doc, "ladder", "base_hz"), knob(false));
-        assert_eq!(look(&doc, "pitch-osc", "detune_semitones"), knob(true));
+        assert_eq!(
+            l(&doc, "ladder", "base_hz"),
+            look(Widget::Knob, false, false)
+        );
+        assert_eq!(
+            l(&doc, "pitch-osc", "detune_semitones"),
+            look(Widget::Knob, true, false)
+        );
+        // A discrete parameter left as a knob shows its names and opens a menu of them.
+        let wave = control_of(&doc, "pitch-osc", "waveform");
+        assert_eq!(wave.look, look(Widget::Knob, false, true));
+        assert_eq!(wave.choices, ["Sine", "Saw", "Sqr", "Tri"]);
         // The inspector's control type wins: a slider stays the generic slider.
         let ladder = doc
             .nodes
@@ -1030,14 +1389,46 @@ mod tests {
             .unwrap()
             .id;
         assert!(doc.set_node_widgets(ladder, vec!["slider".into(), "fader".into()]));
-        assert_eq!(look(&doc, "ladder", "base_hz"), Look::SLIDER);
+        assert_eq!(l(&doc, "ladder", "base_hz"), Look::SLIDER);
         assert_eq!(
-            look(&doc, "ladder", "resonance"),
-            Look {
-                widget: Widget::Fader,
-                bipolar: false
-            }
+            l(&doc, "ladder", "resonance"),
+            look(Widget::Fader, false, false)
         );
+    }
+
+    #[test]
+    fn a_panel_switch_is_a_toggle_segments_or_a_knob_with_a_menu() {
+        let doc = switches_patch();
+        let l = |kind, key| control_of(&doc, kind, key).look;
+        assert_eq!(l("lfo", "sync"), look(Widget::Toggle, false, true));
+        assert_eq!(l("noise", "kind"), look(Widget::Segments(2), false, true));
+        assert_eq!(
+            l("waveshaper", "shape"),
+            look(Widget::Segments(3), false, true)
+        );
+        assert_eq!(l("lfo", "waveform"), look(Widget::Segments(4), false, true));
+        // Five positions do not fit a slot: a knob with the menu.
+        assert_eq!(l("lfo", "division"), look(Widget::Knob, false, true));
+        assert_eq!(l("shelf-eq", "mode"), look(Widget::Slider, false, true));
+        assert_eq!(l("biquad", "kind"), look(Widget::Fader, false, true));
+        // A switch on a continuous parameter has no positions to show: a knob.
+        assert_eq!(l("noise", "level"), look(Widget::Fader, false, false));
+        assert!(is_bool_pair("Off", "On") && is_bool_pair(" no", "YES "));
+        assert!(!is_bool_pair("On", "Off") && !is_bool_pair("White", "Pink"));
+    }
+
+    #[test]
+    fn discrete_parameters_get_replacement_strings_and_captioned_segments() {
+        let (_, tui, _) = panel_files(&switches_patch());
+        let v: serde_json::Value = serde_json::from_str(&tui).unwrap();
+        let replacements = v["pageData"]["replacementStrings"].as_array().unwrap();
+        assert_eq!(replacements.len(), 7, "every discrete parameter shown");
+        assert!(replacements
+            .iter()
+            .any(|r| r["value"] == serde_json::json!(["1/1", "1/2", "1/4", "1/8", "1/16"])));
+        assert!(tui.contains("\"text\": \"Fold\""), "segment captions");
+        assert!(tui.contains("\"onImage\": \"seg4_on.png\""));
+        assert!(tui.contains("\"key\": \"faderUniMenu\""));
     }
 
     #[test]
@@ -1046,28 +1437,26 @@ mod tests {
             name: "A".into(),
             slots: vec![Some(0), Some(1), Some(2), None, Some(3)],
         };
-        let knob = Look {
-            widget: Widget::Knob,
-            bipolar: false,
+        let control = |name: &str, look| Control {
+            name: name.into(),
+            look,
+            choices: Vec::new(),
         };
-        let fader_bi = Look {
-            widget: Widget::Fader,
-            bipolar: true,
-        };
-        let looks = [knob, fader_bi, knob, Look::SLIDER];
+        let knob = look(Widget::Knob, false, false);
+        let controls = [
+            control("a", knob),
+            control("b", look(Widget::Fader, true, false)),
+            control("c", knob),
+            control("d", Look::SLIDER),
+        ];
+        let pages = std::slice::from_ref(&page);
         assert_eq!(
-            definitions(std::slice::from_ref(&page), &looks),
+            definitions(pages, &controls),
             ["knobUni", "faderBi", "sliderWithFocus"]
         );
-        assert_eq!(
-            definitions(std::slice::from_ref(&page), &[knob; 4]),
-            ["sliderWithFocus", "knobUni"]
-        );
-        let tui = tui_json(
-            std::slice::from_ref(&page),
-            &["a", "b", "c", "d"].map(String::from),
-            &looks,
-        );
+        let knobs: Vec<Control> = ["a", "b", "c", "d"].map(|n| control(n, knob)).into();
+        assert_eq!(definitions(pages, &knobs), ["sliderWithFocus", "knobUni"]);
+        let tui = tui_json(pages, &controls);
         assert!(tui.contains("\"filmStrip\": \"fader_h_bi.png\""), "{tui}");
         assert!(tui.contains("\"knob overlay bipolar\""));
     }
@@ -1130,6 +1519,18 @@ mod tests {
             }
         }
         assert!(dir.join("Plugin Skins/knob_uni.png").is_file());
+        // The switch patch draws with the toggle and segment images too.
+        let doc = switches_patch();
+        let table = ParamTable::for_doc(&doc, &Registry::with_builtins());
+        write(&dir, &doc, &table, "1.0.0").unwrap();
+        for file in [
+            "toggle_on.png",
+            "seg2_off.png",
+            "seg3_on.png",
+            "seg4_off.png",
+        ] {
+            assert!(dir.join("Plugin Skins").join(file).is_file(), "{file}");
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

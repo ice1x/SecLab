@@ -160,6 +160,24 @@ fn arg(values: &[f32], i: usize, default: f32) -> f32 {
     values.get(i).copied().unwrap_or(default)
 }
 
+// Names of the stepped parameters' positions, in the order the `*_from` decoders below read
+// them (position i is the value i). Short, because the MPC captions a 4-way switch in 58 px.
+
+/// `waveform` positions ([`waveform_from`]).
+pub const WAVEFORM_CHOICES: [&str; 4] = ["Sine", "Saw", "Sqr", "Tri"];
+/// LFO `division` positions ([`division_from`]).
+pub const DIVISION_CHOICES: [&str; 5] = ["1/1", "1/2", "1/4", "1/8", "1/16"];
+/// Waveshaper `shape` positions ([`shape_from`]).
+pub const SHAPE_CHOICES: [&str; 3] = ["Sat", "Clip", "Fold"];
+/// Noise `kind` positions ([`noise_kind_from`]).
+pub const NOISE_CHOICES: [&str; 2] = ["White", "Pink"];
+/// Filter `kind` positions ([`filter_kind_from`]).
+pub const FILTER_CHOICES: [&str; 4] = ["LP", "HP", "BP", "Notch"];
+/// Shelf-EQ `mode` positions ([`crate::shelf_eq::shelf_mode_from`]).
+pub const SHELF_CHOICES: [&str; 2] = ["Low", "High"];
+/// LFO `sync` positions (free-running / locked to the tempo).
+pub const SYNC_CHOICES: [&str; 2] = ["Off", "On"];
+
 /// Maps a stepped float to a [`Waveform`] (0 sine, 1 saw, 2 square, 3 triangle).
 fn waveform_from(v: f32) -> Waveform {
     match v.round() as i32 {
@@ -294,7 +312,7 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(Oscillator::new(Waveform::Sine, 440.0)),
             || {
                 vec![
-                    Parameter::new("waveform", 0.0, 3.0, 0.0),
+                    Parameter::choice("waveform", &WAVEFORM_CHOICES, 0),
                     Parameter::new("freq_hz", 20.0, 20_000.0, 440.0),
                 ]
             },
@@ -312,7 +330,7 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(Biquad::new(FilterKind::LowPass, 1_000.0, 0.707)),
             || {
                 vec![
-                    Parameter::new("kind", 0.0, 3.0, 0.0),
+                    Parameter::choice("kind", &FILTER_CHOICES, 0),
                     Parameter::new("cutoff_hz", 20.0, 20_000.0, 1_000.0),
                     Parameter::new("q", 0.1, 10.0, 0.707),
                 ]
@@ -345,7 +363,7 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(ShelfEq::new(crate::shelf_eq::ShelfMode::Low, 1_000.0, 0.0)),
             || {
                 vec![
-                    Parameter::new("mode", 0.0, 1.0, 0.0),
+                    Parameter::choice("mode", &SHELF_CHOICES, 0),
                     Parameter::new("freq_hz", 20.0, 20_000.0, 1_000.0),
                     Parameter::new("gain_db", -24.0, 24.0, 0.0),
                 ]
@@ -861,7 +879,7 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(Waveshaper::new(Shape::Saturate, 2.0, 0.8)),
             || {
                 vec![
-                    Parameter::new("shape", 0.0, 2.0, 0.0),
+                    Parameter::choice("shape", &SHAPE_CHOICES, 0),
                     Parameter::new("drive", 0.1, 20.0, 2.0),
                     Parameter::new("level", 0.0, 1.0, 0.8),
                 ]
@@ -1210,11 +1228,11 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(Lfo::new(Waveform::Sine, 2.0)),
             || {
                 vec![
-                    Parameter::new("waveform", 0.0, 3.0, 0.0),
-                    Parameter::new("sync", 0.0, 1.0, 0.0),
+                    Parameter::choice("waveform", &WAVEFORM_CHOICES, 0),
+                    Parameter::choice("sync", &SYNC_CHOICES, 0),
                     Parameter::new("freq_hz", 0.01, 50.0, 2.0),
                     Parameter::new("bpm", 20.0, 300.0, 120.0),
-                    Parameter::new("division", 0.0, 4.0, 2.0),
+                    Parameter::choice("division", &DIVISION_CHOICES, 2),
                 ]
             },
             |_, v| {
@@ -1237,7 +1255,7 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(Noise::new(NoiseKind::White, 0.5)),
             || {
                 vec![
-                    Parameter::new("kind", 0.0, 1.0, 0.0),
+                    Parameter::choice("kind", &NOISE_CHOICES, 0),
                     Parameter::new("level", 0.0, 1.0, 0.5),
                 ]
             },
@@ -1420,7 +1438,7 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(Vcf::new(FilterKind::LowPass, 1_000.0, 0.707, 3.0)),
             || {
                 vec![
-                    Parameter::new("kind", 0.0, 3.0, 0.0),
+                    Parameter::choice("kind", &FILTER_CHOICES, 0),
                     Parameter::new("base_hz", 20.0, 20_000.0, 1_000.0),
                     Parameter::new("q", 0.1, 10.0, 0.707),
                     // Bi-polar octave depth of the cutoff sweep per unit of control (± reverses),
@@ -1479,7 +1497,7 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(Vco::new(Waveform::Sine, 440.0, 1.0)),
             || {
                 vec![
-                    Parameter::new("waveform", 0.0, 3.0, 0.0),
+                    Parameter::choice("waveform", &WAVEFORM_CHOICES, 0),
                     Parameter::new("base_hz", 20.0, 20_000.0, 440.0),
                     Parameter::new("amount_oct", -4.0, 4.0, 1.0),
                 ]
@@ -1677,7 +1695,7 @@ fn builtins() -> Vec<NodeDescriptor> {
             || Box::new(PitchOsc::new(Waveform::Saw, 440.0, 0.0)),
             || {
                 vec![
-                    Parameter::new("waveform", 0.0, 3.0, 1.0),
+                    Parameter::choice("waveform", &WAVEFORM_CHOICES, 1),
                     Parameter::new("base_hz", 20.0, 20_000.0, 440.0),
                     Parameter::new("detune_semitones", -24.0, 24.0, 0.0),
                 ]
@@ -1889,6 +1907,79 @@ mod tests {
     use crate::midi::BuildContext;
     use seclab_core::{Engine, Graph, PortId, ProcessContext, Processor};
     use std::collections::HashMap;
+
+    /// `label`'s letters appear in order in `name` (case-insensitive): `Sqr` in `Square`,
+    /// `LP` in `LowPass`, `Clip` in `HardClip`.
+    fn abbreviates(label: &str, name: &str) -> bool {
+        let mut rest = name.chars().map(|c| c.to_ascii_lowercase());
+        label
+            .chars()
+            .map(|c| c.to_ascii_lowercase())
+            .all(|c| rest.any(|r| r == c))
+    }
+
+    #[test]
+    fn choice_names_follow_the_decoders_position_by_position() {
+        use super::*;
+        for (i, label) in WAVEFORM_CHOICES.iter().enumerate() {
+            let decoded = format!("{:?}", waveform_from(i as f32));
+            assert!(abbreviates(label, &decoded), "{label} vs {decoded}");
+        }
+        for (i, label) in FILTER_CHOICES.iter().enumerate() {
+            let decoded = format!("{:?}", filter_kind_from(i as f32));
+            assert!(abbreviates(label, &decoded), "{label} vs {decoded}");
+        }
+        for (i, label) in SHAPE_CHOICES.iter().enumerate() {
+            let decoded = format!("{:?}", shape_from(i as f32));
+            assert!(abbreviates(label, &decoded), "{label} vs {decoded}");
+        }
+        for (i, label) in NOISE_CHOICES.iter().enumerate() {
+            let decoded = format!("{:?}", noise_kind_from(i as f32));
+            assert!(abbreviates(label, &decoded), "{label} vs {decoded}");
+        }
+        for (i, label) in SHELF_CHOICES.iter().enumerate() {
+            let decoded = format!("{:?}", crate::shelf_eq::shelf_mode_from(i as f32));
+            assert!(abbreviates(label, &decoded), "{label} vs {decoded}");
+        }
+        let divisions = [
+            crate::lfo::Division::Whole,
+            crate::lfo::Division::Half,
+            crate::lfo::Division::Quarter,
+            crate::lfo::Division::Eighth,
+            crate::lfo::Division::Sixteenth,
+        ];
+        for (i, expected) in divisions.iter().enumerate() {
+            assert_eq!(
+                division_from(i as f32),
+                *expected,
+                "{}",
+                DIVISION_CHOICES[i]
+            );
+        }
+    }
+
+    #[test]
+    fn every_mode_like_parameter_is_a_choice_spanning_its_names() {
+        let r = Registry::with_builtins();
+        let mut seen = 0;
+        for kind in r.kinds() {
+            for p in r.get(kind).unwrap().params() {
+                let mode_like = matches!(
+                    p.name.as_str(),
+                    "waveform" | "kind" | "mode" | "shape" | "sync"
+                ) || (p.name == "division" && kind == "lfo");
+                assert_eq!(p.is_choice(), mode_like, "{kind}.{}", p.name);
+                if p.is_choice() {
+                    seen += 1;
+                    assert_eq!(p.min, 0.0, "{kind}.{}", p.name);
+                    assert_eq!(p.max, (p.choices.len() - 1) as f32, "{kind}.{}", p.name);
+                    // Fits the MPC's 8-character value display.
+                    assert!(p.choices.iter().all(|c| c.chars().count() <= 8));
+                }
+            }
+        }
+        assert_eq!(seen, 11, "the stepped parameters");
+    }
 
     #[test]
     fn cv_math_nodes_are_control_typed_and_sum_control_signals() {

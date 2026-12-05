@@ -58,11 +58,15 @@ generates from the patch's **Panel**:
 
 - **Controls.** Every control shown on the Panel is a plugin parameter. To keep a control off
   the MPC, untick *show on panel* in the inspector; that control then keeps the patch's value.
-- **Knobs, faders and sliders.** A control looks on the MPC the way it looks on the Panel: a
-  knob is a knob, a fader is a fader, and a slider is the MPC's own plain slider. Change it with
-  the control type in the inspector. Envelope stages are faders and everything else is a knob
-  unless you change them. A control whose range goes equally below and above zero, such as a
-  detune, is drawn from the centre. The graphics are the MPC Plugin SDK's red theme.
+- **Knobs, faders, switches and sliders.** A control looks on the MPC the way it looks on the
+  Panel: a knob is a knob, a fader is a fader, and a slider is the MPC's own plain slider. Change
+  it with the control type in the inspector. Envelope stages are faders and everything else is a
+  knob unless you change them. A control whose range goes equally below and above zero, such as
+  a detune, is drawn from the centre. The graphics are the MPC Plugin SDK's red theme.
+- **Choices.** Controls that pick one of a list, such as a waveform or a filter type, show the
+  name (`Saw`, `LP`), and double-tapping one opens the list. Set one to *switch* on the Panel to
+  get buttons instead: an on/off control becomes a toggle, and a list of two to four becomes a
+  row of buttons. A longer list, such as an LFO's note division, stays a knob with the list.
 - **Parameter names.** Names are shortened to fit the MPC screen: the unit is dropped, and a
   module tag is added only where two names would otherwise read the same (`Cutoff`, `Ads2 Attack`).
 - **Touch-screen pages.** Each page is a 4 × 4 grid of controls. Every module keeps its own
@@ -73,8 +77,6 @@ generates from the patch's **Panel**:
 
 ## Current limits
 
-- **No switches yet.** A control set to *switch* on the Panel appears as a knob, and choices
-  such as a waveform show a number instead of a name (backlog 000281).
 - **Large patches.** A large patch can need more than the six pages the MPC's function keys
   reach. The Juno-60 patch needs eight. Hide controls from the Panel to fit.
 - **CPU.** The 32-bit MPCs are slow, roughly like a phone from 2013. How much each patch costs

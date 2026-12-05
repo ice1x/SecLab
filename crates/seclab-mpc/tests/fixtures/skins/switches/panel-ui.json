@@ -1,0 +1,105 @@
+{
+    "pages": [
+        {
+            "name": "Noise",
+            "controls": [
+                {
+                    "param": "Noi Kind",
+                    "widget": "switch"
+                },
+                {
+                    "param": "Shape",
+                    "widget": "switch"
+                },
+                {
+                    "param": "Mode",
+                    "widget": "slider",
+                    "overlay": "menu"
+                },
+                {
+                    "param": "Biq Kind",
+                    "widget": "fader",
+                    "overlay": "menu",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Noi Level",
+                    "widget": "fader",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Drive",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "She Freq",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Cutoff",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                "empty",
+                {
+                    "param": "Wav Level",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Gain",
+                    "widget": "knob",
+                    "polarity": "bipolar"
+                },
+                {
+                    "param": "Q",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                }
+            ]
+        },
+        {
+            "name": "Lfo",
+            "controls": [
+                {
+                    "param": "Waveform",
+                    "widget": "switch"
+                },
+                {
+                    "param": "Division",
+                    "widget": "knob",
+                    "overlay": "menu",
+                    "polarity": "unipolar"
+                },
+                {
+                    "param": "Channel",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                "empty",
+                {
+                    "param": "Sync",
+                    "widget": "switch"
+                },
+                "empty",
+                "empty",
+                "empty",
+                {
+                    "param": "Lfo Freq",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                },
+                "empty",
+                "empty",
+                "empty",
+                {
+                    "param": "Bpm",
+                    "widget": "knob",
+                    "polarity": "unipolar"
+                }
+            ]
+        }
+    ]
+}
