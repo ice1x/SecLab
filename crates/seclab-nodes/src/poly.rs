@@ -88,12 +88,16 @@ pub struct PolyNoteSource {
 
 impl Default for PolyNoteSource {
     fn default() -> Self {
-        Self {
-            shared: Arc::new(PolyShared {
-                slots: std::array::from_fn(|_| AtomicU32::new(0)),
-                alloc: Mutex::new(VoiceAllocator::new()),
-            }),
-        }
+        let shared = Arc::new(PolyShared {
+            slots: std::array::from_fn(|_| AtomicU32::new(0)),
+            alloc: Mutex::new(VoiceAllocator::new()),
+        });
+        // Where `std`'s mutex wraps a pthread mutex (macOS), the first `lock` allocates it.
+        // Take that first lock here, at build time, so the first note-on — on the audio
+        // thread in a plugin — never touches the heap. (The lock itself is uncontended: the
+        // note writers all run on one thread.)
+        drop(shared.alloc.lock());
+        Self { shared }
     }
 }
 
