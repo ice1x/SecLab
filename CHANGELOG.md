@@ -23,6 +23,10 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **MPC parameters follow the Panel (000270, Epic 17).** On the MPC a patch shows the controls
+  that are on its Panel, under short names that fit the screen (`Cutoff`, `Ads2 Attack`);
+  controls hidden from the Panel keep the patch's setting.
+
 - **MPC plugin reads its folder (000269, Epic 17).** The MPC library finds its own plugin
   folder, takes the name, manufacturer, id and version from `plugin.json` and the patch from
   `Content/patch.vbp`. A missing or broken patch falls back to the built-in one instead of

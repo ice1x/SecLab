@@ -1116,10 +1116,17 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   "Bass One" by "Acme", uid `AcB1`, version 1200, 12 params — PASS, 17 checks, 0 failures; its 4
   warnings are `examples/first_synth.ron` itself (VCA `bias` 1 → sounds with no note, as
   `docs/first-plugin.md` notes, and peaks above 0 dBFS on a note)
-- [ ] 000270 — 🧩 **Parameter model** — the exported patch's panel controls become a fixed VST2
+- [x] 000270 — 🧩 **Parameter model** — the exported patch's panel controls become a fixed VST2
   parameter list with stable ids (names ≤ 12 chars, value text ≤ 8); chunk = values by id, so a
   re-export with added/reordered controls still loads old MPC projects; tolerate the host's
   "parameter 0 nudge" on every prepare 🧪
+  **Done:** host parameters = the controls shown on the Panel (a control unchecked in "show on
+  panel" keeps the patch's value, is not a host parameter and is not saved); ids `n<node>_<index>`;
+  names from the registry name minus its unit (`cutoff_hz` → `Cutoff`), with a module tag where
+  two would clash (`Ads1 Attack`, `Ads2 Attack`), long words abbreviated, ≤ 12 chars and unique
+  for every factory patch; writing back the reported value (the nudge) leaves the value
+  bit-identical, so a rebuild-only node never rebuilds on prepare. Unit tests + an ABI test of
+  names / count; `host_sim dump` shows `Waveform`, `Freq`, `Cutoff`, `Q`, `Attack`… — PASS
 - [ ] 000271 — 🧩 **Host-contract conformance, tested with the SDK's `host_sim` in CI** — in-place
   buffers, any block size ≤ the announced one, double `open`, denormal flush, no allocation /
   locking / IO on the audio thread, sample-accurate MIDI for instruments, none for effects 🧪

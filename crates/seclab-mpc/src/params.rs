@@ -1,4 +1,10 @@
-//! The plugin's parameter table: one host parameter per registry parameter of every node.
+//! The plugin's parameter table: the patch's **panel controls** as host parameters.
+//!
+//! Every registry parameter of every node is in the table (the engine needs all of them), but
+//! only the ones shown on the patch's Panel are host parameters: a control the user unchecked
+//! in the inspector's "show on panel" keeps the patch's value and is neither shown, automated
+//! nor saved by the MPC. Host names are short (≤ [`NAME_LEN`] characters, the MPC screen's
+//! budget), readable, and unique, so `Parameter/Named/<name>` skin bindings are unambiguous.
 //!
 //! The VST2 host sees every parameter as a float in `0..=1`; the table maps that to the
 //! node's real range. Values live in atomics because the MPC delivers parameter writes on
@@ -14,6 +20,9 @@ use seclab_core::NodeId;
 use seclab_nodes::Registry;
 use seclab_project::ProjectDoc;
 
+/// Longest host parameter name: what the MPC screen shows (SDK `host-contract.md`).
+pub const NAME_LEN: usize = 12;
+
 /// First line of a saved state chunk; bump the number on an incompatible change.
 const STATE_HEADER: &str = "seclab-mpc-state 1";
 
@@ -21,7 +30,7 @@ const STATE_HEADER: &str = "seclab-mpc-state 1";
 pub struct Param {
     /// Stable id (`n<node>_<index>`), the key in saved state.
     pub id: String,
-    /// Name shown on the MPC screen.
+    /// Name shown on the MPC screen (≤ [`NAME_LEN`] characters, unique among host parameters).
     pub name: String,
     /// Document node the parameter belongs to.
     pub node: NodeId,
@@ -57,9 +66,13 @@ impl Param {
         }
     }
 
-    /// Sets the value from the host's `0..=1`.
+    /// Sets the value from the host's `0..=1`. Writing back the value [`normalized`]
+    /// reported (the MPC's "parameter 0 nudge" on every prepare) changes nothing, even where
+    /// the float round trip would move the value by an ulp.
+    ///
+    /// [`normalized`]: Self::normalized
     pub fn set_normalized(&self, value: f32) {
-        if value.is_finite() {
+        if value.is_finite() && value.to_bits() != self.normalized().to_bits() {
             self.set_plain(self.min + value.clamp(0.0, 1.0) * (self.max - self.min));
         }
     }
@@ -87,9 +100,104 @@ fn format_value(value: f32, max: f32) -> String {
         .unwrap_or_else(|| format!("{value:.0}"))
 }
 
-/// Every parameter of a patch, in host order (document node order, then registry order).
+/// A patch parameter name as screen text: the unit suffix dropped, words capitalized
+/// (`cutoff_hz` → `Cutoff`, `room_size` → `Room Size`).
+#[must_use]
+pub fn short_name(param: &str) -> String {
+    const UNITS: [&str; 6] = ["_semitones", "_hz", "_ms", "_s", "_db", "_oct"];
+    let base = UNITS
+        .iter()
+        .find_map(|u| param.strip_suffix(u).filter(|b| !b.is_empty()))
+        .unwrap_or(param);
+    base.split(['_', '-', ' '])
+        .filter(|w| !w.is_empty())
+        .map(capitalize)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn capitalize(word: &str) -> String {
+    let mut chars = word.chars();
+    chars.next().map_or_else(String::new, |c| {
+        c.to_uppercase().chain(chars).collect::<String>()
+    })
+}
+
+/// Shorter forms for long words, used only when a tagged name would not fit [`NAME_LEN`].
+const ABBREVIATIONS: [(&str, &str); 7] = [
+    ("Waveform", "Wave"),
+    ("Resonance", "Reso"),
+    ("Threshold", "Thresh"),
+    ("Division", "Div"),
+    ("Feedback", "Fdbk"),
+    ("Frequency", "Freq"),
+    ("Position", "Pos"),
+];
+
+/// `name` shortened word by word with [`ABBREVIATIONS`] if it is longer than [`NAME_LEN`].
+fn abbreviate(name: String) -> String {
+    if name.chars().count() <= NAME_LEN {
+        return name;
+    }
+    name.split(' ')
+        .map(|w| {
+            ABBREVIATIONS
+                .iter()
+                .find(|(long, _)| *long == w)
+                .map_or(w, |(_, short)| short)
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The first `n` characters of `s`, trailing spaces removed.
+fn clip(s: &str, n: usize) -> String {
+    s.chars().take(n).collect::<String>().trim_end().to_owned()
+}
+
+/// Host names for parameters given as `(node kind, node ordinal within its kind, kind count,
+/// parameter name)`: [`short_name`], prefixed with a module tag (`Biq1 Cutoff`) where two
+/// parameters would otherwise share a name, then clipped to [`NAME_LEN`] and numbered if
+/// clipping made two equal.
+fn host_names(params: &[(&str, usize, usize, &str)]) -> Vec<String> {
+    let short: Vec<String> = params.iter().map(|p| short_name(p.3)).collect();
+    let mut names: Vec<String> = short
+        .iter()
+        .zip(params)
+        .map(|(name, &(kind, ordinal, count, _))| {
+            if short.iter().filter(|n| *n == name).count() > 1 {
+                let mut tag = capitalize(&clip(&kind.replace(['-', '_'], ""), 3));
+                if count > 1 {
+                    tag.push_str(&ordinal.to_string());
+                }
+                format!("{tag} {name}")
+            } else {
+                name.clone()
+            }
+        })
+        .map(|n| clip(&abbreviate(n), NAME_LEN))
+        .collect();
+    for i in 0..names.len() {
+        let mut k = 2;
+        while names[..i].contains(&names[i]) {
+            let suffix = format!(" {k}");
+            let stem = clip(&names[i], NAME_LEN - suffix.len());
+            let candidate = format!("{stem}{suffix}");
+            if !names.contains(&candidate) {
+                names[i] = candidate;
+            }
+            k += 1;
+        }
+    }
+    names
+}
+
+/// Every parameter of a patch (document node order, then registry order), and which of them
+/// are host parameters.
 pub struct ParamTable {
     params: Vec<Param>,
+    /// Indices into `params` of the host parameters, in host order.
+    host: Vec<usize>,
 }
 
 impl ParamTable {
@@ -100,11 +208,39 @@ impl ParamTable {
         let mappings = seclab_project::build_mappings(doc, |kind| {
             registry.get(kind).map(|d| d.params()).unwrap_or_default()
         });
+        let host: Vec<usize> = mappings
+            .iter()
+            .enumerate()
+            .filter(|(_, m)| !doc.node_panel_hidden(m.node).contains(&m.index))
+            .map(|(i, _)| i)
+            .collect();
+        let kind_of = |node| doc.node(node).map_or("", |n| n.kind.as_str());
+        let tags: Vec<(&str, usize, usize, &str)> = host
+            .iter()
+            .map(|&i| {
+                let m = &mappings[i];
+                let kind = kind_of(m.node);
+                let same_kind: Vec<NodeId> = doc
+                    .nodes
+                    .iter()
+                    .filter(|e| e.node.kind == kind)
+                    .map(|e| e.id)
+                    .collect();
+                let ordinal = same_kind.iter().position(|&n| n == m.node).unwrap_or(0) + 1;
+                (kind, ordinal, same_kind.len(), m.param.name.as_str())
+            })
+            .collect();
+        let mut names = host_names(&tags).into_iter();
         let params = mappings
-            .into_iter()
-            .map(|m| Param {
-                id: m.id.0,
-                name: m.param.name.clone(),
+            .iter()
+            .enumerate()
+            .map(|(i, m)| Param {
+                id: m.id.0.clone(),
+                name: if host.contains(&i) {
+                    names.next().unwrap_or_default()
+                } else {
+                    short_name(&m.param.name)
+                },
                 node: m.node,
                 min: m.param.min,
                 max: m.param.max,
@@ -112,28 +248,33 @@ impl ParamTable {
                 value: AtomicU32::new(m.param.default.to_bits()),
             })
             .collect();
-        Self { params }
+        Self { params, host }
     }
 
-    /// Number of parameters.
+    /// Number of host parameters.
     #[must_use]
     pub fn len(&self) -> usize {
-        self.params.len()
+        self.host.len()
     }
 
-    /// Whether the patch has no parameters.
+    /// Whether the patch has no host parameters.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.params.is_empty()
+        self.host.is_empty()
     }
 
-    /// The parameter at host index `index`.
+    /// The host parameter at host index `index`.
     #[must_use]
     pub fn get(&self, index: usize) -> Option<&Param> {
-        self.params.get(index)
+        self.host.get(index).map(|&i| &self.params[i])
     }
 
-    /// All parameters in host order.
+    /// The host parameters, in host order.
+    pub fn host_params(&self) -> impl Iterator<Item = &Param> {
+        self.host.iter().map(|&i| &self.params[i])
+    }
+
+    /// Every parameter of the patch, host or not, in document order.
     #[must_use]
     pub fn as_slice(&self) -> &[Param] {
         &self.params
@@ -150,12 +291,13 @@ impl ParamTable {
         map
     }
 
-    /// The state chunk the host stores in an MPC project: every value by its stable id.
+    /// The state chunk the host stores in an MPC project: every host parameter's value by its
+    /// stable id.
     #[must_use]
     pub fn save_state(&self) -> Vec<u8> {
         let mut out = String::from(STATE_HEADER);
         out.push('\n');
-        for p in &self.params {
+        for p in self.host_params() {
             // `{}` on f32 prints the shortest text that parses back to the same bits.
             out.push_str(&format!("{}\t{}\n", p.id, p.plain()));
         }
@@ -174,7 +316,7 @@ impl ParamTable {
         if lines.next() != Some(STATE_HEADER) {
             return false;
         }
-        let by_id: HashMap<&str, &Param> = self.params.iter().map(|p| (p.id.as_str(), p)).collect();
+        let by_id: HashMap<&str, &Param> = self.host_params().map(|p| (p.id.as_str(), p)).collect();
         for line in lines {
             let Some((id, value)) = line.split_once('\t') else {
                 continue;
@@ -205,10 +347,10 @@ mod tests {
         let mappings = seclab_project::build_mappings(&doc, |k| {
             registry.get(k).map(|d| d.params()).unwrap_or_default()
         });
-        assert_eq!(t.len(), mappings.len());
+        assert_eq!(t.as_slice().len(), mappings.len());
         assert!(!t.is_empty());
         let ids: std::collections::HashSet<_> = t.as_slice().iter().map(|p| &p.id).collect();
-        assert_eq!(ids.len(), t.len(), "ids are unique");
+        assert_eq!(ids.len(), mappings.len(), "ids are unique");
         for (p, m) in t.as_slice().iter().zip(&mappings) {
             assert_eq!(p.id, m.id.0);
             assert_eq!(
@@ -262,34 +404,30 @@ mod tests {
     #[test]
     fn state_round_trips_every_value_exactly() {
         let t = table();
-        for (i, p) in t.as_slice().iter().enumerate() {
+        for (i, p) in t.host_params().enumerate() {
             p.set_normalized((i as f32 * 0.137).fract());
         }
         let saved = t.save_state();
-        let expected: Vec<u32> = t.as_slice().iter().map(|p| p.plain().to_bits()).collect();
+        let expected: Vec<u32> = t.host_params().map(|p| p.plain().to_bits()).collect();
         let fresh = table();
         assert!(fresh.load_state(&saved));
-        let restored: Vec<u32> = fresh
-            .as_slice()
-            .iter()
-            .map(|p| p.plain().to_bits())
-            .collect();
+        let restored: Vec<u32> = fresh.host_params().map(|p| p.plain().to_bits()).collect();
         assert_eq!(restored, expected);
     }
 
     #[test]
     fn state_from_an_older_patch_skips_unknown_ids_and_keeps_the_rest() {
         let t = table();
-        let first = &t.as_slice()[0];
+        let first = t.get(0).unwrap();
         let target = first.min + (first.max - first.min) * 0.5;
         let chunk = format!(
             "{STATE_HEADER}\nn9999_0\t1.0\nnot a line\n{}\tnot-a-number\n{}\t{target}\n",
             first.id, first.id
         );
-        let before: Vec<f32> = t.as_slice()[1..].iter().map(Param::plain).collect();
+        let before: Vec<f32> = t.host_params().skip(1).map(Param::plain).collect();
         assert!(t.load_state(chunk.as_bytes()));
         assert_eq!(first.plain(), target);
-        let after: Vec<f32> = t.as_slice()[1..].iter().map(Param::plain).collect();
+        let after: Vec<f32> = t.host_params().skip(1).map(Param::plain).collect();
         assert_eq!(
             before, after,
             "parameters absent from the chunk keep their value"
@@ -306,12 +444,157 @@ mod tests {
         assert_eq!(t.save_state(), before);
     }
 
+    fn mappings_of(doc: &ProjectDoc, registry: &Registry) -> Vec<seclab_project::ParamMapping> {
+        seclab_project::build_mappings(doc, |k| {
+            registry.get(k).map(|d| d.params()).unwrap_or_default()
+        })
+    }
+
+    fn host_params(t: &ParamTable) -> Vec<&Param> {
+        let by_index: Vec<&Param> = (0..t.len()).map(|i| t.get(i).unwrap()).collect();
+        let by_iter: Vec<&Param> = t.host_params().collect();
+        assert_eq!(by_index.len(), by_iter.len());
+        by_index
+    }
+
+    fn examples() -> Vec<(String, ProjectDoc)> {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+        let mut out = Vec::new();
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_some_and(|e| e == "ron") {
+                let ron = std::fs::read_to_string(&path).unwrap();
+                if let Ok(doc) = seclab_project::open_ron(&ron) {
+                    out.push((path.display().to_string(), doc));
+                }
+            }
+        }
+        assert!(out.len() > 20, "the factory patches parse");
+        out
+    }
+
+    #[test]
+    fn controls_hidden_from_the_panel_are_not_host_parameters() {
+        let registry = Registry::with_builtins();
+        let mut doc = seclab_engine::default_patch(&registry);
+        let all = mappings_of(&doc, &registry);
+        let node = all[0].node;
+        let before = ParamTable::for_doc(&doc, &registry).len();
+        let mut hidden = doc.node_panel_hidden(node).to_vec();
+        assert!(
+            !hidden.contains(&0),
+            "the default patch shows its first control"
+        );
+        hidden.push(0);
+        assert!(doc.set_node_panel_hidden(node, hidden));
+        let hidden_id = seclab_project::ParamId::of(node, 0).0;
+
+        let t = ParamTable::for_doc(&doc, &registry);
+        assert_eq!(t.len(), before - 1);
+        let shown = all
+            .iter()
+            .filter(|m| !doc.node_panel_hidden(m.node).contains(&m.index))
+            .count();
+        assert_eq!(t.len(), shown);
+        assert!(host_params(&t).iter().all(|p| p.id != hidden_id));
+        assert!(t.get(t.len()).is_none());
+        // The engine still gets every value, the hidden one at the patch's setting.
+        assert_eq!(t.as_slice().len(), all.len());
+        let total: usize = t.values_by_node().values().map(Vec::len).sum();
+        assert_eq!(total, all.len());
+        // A hidden control is not saved or restored by the host either.
+        let chunk = String::from_utf8(t.save_state()).unwrap();
+        assert!(!chunk.contains(&format!("{hidden_id}\t")));
+    }
+
+    #[test]
+    fn host_names_are_short_unique_and_readable_for_every_factory_patch() {
+        let registry = Registry::with_builtins();
+        for (path, doc) in examples() {
+            let t = ParamTable::for_doc(&doc, &registry);
+            let names: Vec<&str> = host_params(&t).iter().map(|p| p.name.as_str()).collect();
+            for name in &names {
+                assert!(
+                    !name.is_empty() && name.chars().count() <= NAME_LEN,
+                    "{path}: {name:?}"
+                );
+                assert!(!name.contains('_'), "{path}: {name:?} is a raw id");
+            }
+            let unique: std::collections::HashSet<_> = names.iter().collect();
+            assert_eq!(
+                unique.len(),
+                names.len(),
+                "{path}: duplicate names {names:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_parameter_name_drops_its_unit_and_reads_as_words() {
+        assert_eq!(short_name("cutoff_hz"), "Cutoff");
+        assert_eq!(short_name("attack_s"), "Attack");
+        assert_eq!(short_name("release_ms"), "Release");
+        assert_eq!(short_name("threshold_db"), "Threshold");
+        assert_eq!(short_name("detune_semitones"), "Detune");
+        assert_eq!(short_name("amount_oct"), "Amount");
+        assert_eq!(short_name("room_size"), "Room Size");
+        assert_eq!(short_name("q"), "Q");
+        assert_eq!(short_name("mix"), "Mix");
+        assert_eq!(abbreviate("Pit1 Waveform".into()), "Pit1 Wave");
+        assert_eq!(
+            abbreviate("Waveform".into()),
+            "Waveform",
+            "abbreviated only when too long"
+        );
+    }
+
+    #[test]
+    fn the_same_control_on_two_modules_gets_a_module_tag() {
+        let registry = Registry::with_builtins();
+        let mut g = seclab_core::Graph::new();
+        g.add_node(registry.graph_node("biquad").unwrap());
+        g.add_node(registry.graph_node("biquad").unwrap());
+        let doc = ProjectDoc::from_graph(&g);
+        let t = ParamTable::for_doc(&doc, &registry);
+        let names: Vec<&str> = host_params(&t).iter().map(|p| p.name.as_str()).collect();
+        let half = names.len() / 2;
+        for (a, b) in names[..half].iter().zip(&names[half..]) {
+            assert_ne!(a, b);
+            assert!(a.chars().count() <= NAME_LEN && b.chars().count() <= NAME_LEN);
+        }
+        assert!(names[0].starts_with("Biq1 "), "{names:?}");
+        assert!(names[half].starts_with("Biq2 "), "{names:?}");
+    }
+
+    #[test]
+    fn the_hosts_parameter_nudge_changes_no_value() {
+        // On every prepare the MPC writes parameter 0 back with the value it just read. That
+        // must leave the stored value bit-identical, or a rebuild-only node rebuilds each time.
+        let registry = Registry::with_builtins();
+        for (path, doc) in examples() {
+            let t = ParamTable::for_doc(&doc, &registry);
+            for p in host_params(&t) {
+                for step in 0..=40 {
+                    p.set_plain(p.min + (p.max - p.min) * step as f32 / 40.0);
+                    let before = p.plain().to_bits();
+                    p.set_normalized(p.normalized());
+                    assert_eq!(
+                        p.plain().to_bits(),
+                        before,
+                        "{path}: {} at step {step}",
+                        p.id
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn values_by_node_groups_in_registry_order() {
         let t = table();
         let grouped = t.values_by_node();
         let total: usize = grouped.values().map(Vec::len).sum();
-        assert_eq!(total, t.len());
+        assert_eq!(total, t.as_slice().len());
         for p in t.as_slice() {
             assert!(grouped[&p.node].contains(&p.plain()));
         }
