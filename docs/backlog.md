@@ -1252,6 +1252,15 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   kit. Goldens: a dedicated switch patch (`tests/fixtures/switches.vbp`) and Juno-60 through
   `gen_ui.py`, byte-identical; `host-sim.sh` now fails if a host_sim dump drifts from its
   fixture `params.json` (`UPDATE_FIXTURES=1` rewrites). Not yet seen on the device (000277)
+- [x] 000282 — **Choice names in the editor and the plugin** — the registry names its stepped
+  parameters' positions since 000281; show them wherever a value is printed, not only on the MPC 🧪
+  **Done:** `seclab_editor::widgets::value_text` (the choice name, else the number to three
+  decimals) prints every Panel / inspector value and the switch's current position — headless
+  test: the default Minitaur Panel paints `Saw` and `Sqr`. The plugin's discrete `FloatParam`s
+  format to and parse from the names (`Parameter::choice_value`, case-insensitive; a number is
+  still accepted), staying float parameters so ranges, automation and saved state are unchanged.
+  The Panel's default control for a choice is still a knob (switching it to *switch* would change
+  every existing patch's Panel — left for the owner to decide)
 
 **Maintaining the list:** mark `[x]` when done, do not reuse numbers; add new tasks at
 the end with a new global number (000182, …); split a large task into 🧩 subtasks with

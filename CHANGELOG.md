@@ -87,6 +87,12 @@ Two independent version numbers matter in this project:
 
 ### Changed
 
+- **Choices show their names in the editor and the plugin (000282).** A waveform, filter type
+  or other pick-from-a-list control now reads `Saw` / `LP` instead of `1.000` on the Panel, in
+  the inspector and on the switch control, and the CLAP / VST3 / AU parameter shows and accepts
+  the name in the host (typing a number still works). Values, ranges and automation are
+  unchanged.
+
 - **Audio settings live in the status strip.** The audio-settings window (device, sample rate,
   buffer, MIDI input) used to be a collapsed floating window parked in the top-left corner,
   covering the sidebar and the panel header. The status strip's device readout

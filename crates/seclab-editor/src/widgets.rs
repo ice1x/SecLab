@@ -58,6 +58,15 @@ impl WidgetKind {
     }
 }
 
+/// A parameter value as the editor prints it: a discrete parameter's position name (`Saw`,
+/// `LP`) from the registry, else the number to three decimals.
+#[must_use]
+pub fn value_text(param: &Parameter, value: f32) -> String {
+    param
+        .choice_label(value)
+        .map_or_else(|| format!("{value:.3}"), str::to_owned)
+}
+
 /// Widget a freshly added parameter gets: [`seclab_project::default_widget_label`] — a
 /// **fader** for an envelope segment (attack/decay/release/sustain, which read far more naturally
 /// as a fader stack, as on hardware), a **knob** for everything else (a predictable choice that
@@ -234,6 +243,15 @@ mod tests {
 
     fn fractional() -> Parameter {
         Parameter::new("q", 0.1, 10.0, 0.707)
+    }
+
+    #[test]
+    fn a_choice_prints_its_position_name_and_a_number_its_value() {
+        let wave = Parameter::choice("waveform", &["Sine", "Saw", "Sqr", "Tri"], 0);
+        assert_eq!(value_text(&wave, 1.0), "Saw");
+        assert_eq!(value_text(&wave, 2.4), "Sqr");
+        assert_eq!(value_text(&enum4(), 1.0), "1.000", "no names: the number");
+        assert_eq!(value_text(&cont(), 0.25), "0.250");
     }
 
     #[test]
