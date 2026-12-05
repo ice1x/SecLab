@@ -1083,10 +1083,22 @@ is pure Rust with no system deps and already builds for wasm, so it cross-compil
 core per instance; heavy patches (spectral FX, high polyphony) may not fit. Target device for
 hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until verified).
 
-- [ ] 000268 — 🏗️ **`seclab-mpc` crate: VST 2.4 binary interface over the engine** — a `cdylib`
+- [x] 000268 — 🏗️ **`seclab-mpc` crate: VST 2.4 binary interface over the engine** — a `cdylib`
   exporting `VSTPluginMain` (magic, dispatcher opcodes the MPC host uses, `processReplacing`,
   parameters as 0–1 floats, programs with indexed names, chunk state, `canDo`), written in Rust
-  from the SDK's clean-room ABI description (no Steinberg code). Native build for desktop tests 🧪
+  from the SDK's clean-room ABI description (no Steinberg code). Native build for desktop tests —
+  `abi` (layouts pinned for 32- and 64-bit; checked against the SDK header with clang for
+  `armv7-linux-gnueabihf`, `aarch64-linux-gnu`, `arm64-apple-macos`), `params` (atomic 0–1
+  parameters over `build_mappings`, ≤ 8-char value text, a text state chunk keyed by stable id),
+  `synth` (thread split: `Shared` atomics / audio-thread-only `AudioState` / a parked rebuild
+  `Worker` handing engines over `engine_swap`; the engine is compiled once for a 64-frame quantum,
+  host blocks run in passes cut at MIDI offsets → sample-accurate notes, any block size; effects =
+  patches with `audio-in`, host audio through the `AudioBus`, in-place safe; flush-to-zero per
+  block), `vst` (dispatcher/process/params, panics caught). Unit tests + an ABI-level test of the
+  MPC load sequence. **Verified with the SDK's `host_sim`** on the native build: PASS, 18 checks,
+  0 failures (load sequence, prepare + param-0 nudge, blocks 32/512, 200-call parameter sweep,
+  chunk round trip byte-identical, all-notes-off silence, no NaN/denormals, 0.2 % CPU on desktop);
+  its 3 warnings are the default Minitaur patch peaking ~+0.2 dBFS (000279) 🧪
 - [ ] 000269 — 🧩 **Patch + identity from the plugin folder** — locate the folder that holds
   `plugin.json` from the library's own path (`/proc/self/maps` / `dladdr`; `MPC_PLUGIN_FOLDER` in
   tests), read `Content/patch.ron`; report exactly the `name` / `manufacturer` / `uid` that
@@ -1121,6 +1133,11 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   32-bit device actually sustains. Needs the owner's device
 - [ ] 000278 — **Docs** — "SecLab on the MPC" user guide (enable External Plugin Support, install,
   limits), README feature line, `NOTICE` credit for the MPC Plugin SDK (MIT) if any of it is reused
+- [ ] 000279 — **Minitaur default patch peaks above 0 dBFS** — the SDK's `host_sim` reports ~+0.1–0.3
+  dBFS peaks (4–10 samples over 1.0 in 2 s) on a single held note of the default patch at every
+  block size; the same patch plays in the CLAP. Trim the output level in `minitaur_patch()` (and
+  regenerate `examples/minitaur.ron`) so a held note stays under full scale — the MPC mixes
+  plugins into its own bus, where hot plugin output clips first 🧪
 
 **Maintaining the list:** mark `[x]` when done, do not reuse numbers; add new tasks at
 the end with a new global number (000182, …); split a large task into 🧩 subtasks with
