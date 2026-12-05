@@ -11,12 +11,14 @@
 //! * [`params`] — patch parameters as `0..=1` host parameters, plus the saved state chunk.
 //! * [`synth`] — the engine driver, split by host thread, with a background rebuild worker.
 //! * [`vst`] — the entry point and callbacks.
+//! * [`folder`] — the plugin folder: identity from `plugin.json`, patch from `Content/`.
 //!
 //! The MPC has no plugin windows; the touch-screen UI comes from JSON skins in the plugin
 //! folder (000273).
 
 pub mod abi;
 pub mod denormal;
+pub mod folder;
 pub mod params;
 pub mod synth;
 pub mod vst;
@@ -26,7 +28,8 @@ use seclab_nodes::Registry;
 use crate::abi::{AEffect, HostCallback};
 use crate::synth::Info;
 
-/// The identity the library reports until the plugin folder provides one (000269).
+/// The identity the library reports when it runs outside a plugin folder (or its
+/// `plugin.json` is unreadable).
 #[must_use]
 pub fn default_info() -> Info {
     Info {
@@ -40,7 +43,8 @@ pub fn default_info() -> Info {
 
 /// The VST2 entry point the MPC host calls after loading the library.
 ///
-/// Returns null for a VST 1 host or when the patch does not compile.
+/// Reads the identity and patch from the plugin folder (see [`folder`]); a patch that does not
+/// compile falls back to the built-in one. Returns null only for a VST 1 host.
 ///
 /// # Safety
 ///
@@ -55,8 +59,26 @@ pub unsafe extern "C" fn VSTPluginMain(host: Option<HostCallback>) -> *mut AEffe
             return std::ptr::null_mut();
         }
         let registry = Registry::with_builtins();
-        let doc = seclab_engine::default_patch(&registry);
-        vst::create_effect(doc, default_info()).unwrap_or(std::ptr::null_mut())
+        let folder = folder::locate();
+        let loaded = folder::load(folder.as_deref(), &registry, default_info());
+        for problem in &loaded.problems {
+            report(problem);
+        }
+        let info = loaded.info.clone();
+        vst::create_effect(loaded.doc, loaded.info)
+            .or_else(|err| {
+                report(&format!(
+                    "the patch does not compile ({err}); using the built-in one"
+                ));
+                vst::create_effect(seclab_engine::default_patch(&registry), info)
+            })
+            .unwrap_or(std::ptr::null_mut())
     })
     .unwrap_or(std::ptr::null_mut())
+}
+
+/// Logs a load problem to stderr (UI thread only; never fails).
+fn report(message: &str) {
+    use std::io::Write;
+    let _ = writeln!(std::io::stderr(), "SecLab: {message}");
 }

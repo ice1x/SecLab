@@ -3660,11 +3660,13 @@ dependencies = [
 name = "seclab-mpc"
 version = "0.1.0-beta.1"
 dependencies = [
+ "libc",
  "seclab-core",
  "seclab-engine",
  "seclab-nodes",
  "seclab-project",
  "seclab-runtime",
+ "serde_json",
 ]
 
 [[package]]
