@@ -23,6 +23,11 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **MPC plugin reads its folder (000269, Epic 17).** The MPC library finds its own plugin
+  folder, takes the name, manufacturer, id and version from `plugin.json` and the patch from
+  `Content/patch.vbp`. A missing or broken patch falls back to the built-in one instead of
+  failing to load.
+
 - **Akai MPC plugin core (000268, Epic 17).** New `seclab-mpc` crate: a `cdylib` speaking the
   VST 2.4 binary interface the standalone Akai MPC loads (inMusic MPC Plugin SDK), over the same
   engine as the CLAP. Sample-accurate MIDI, any host block size, effect patches (`audio-in`) take

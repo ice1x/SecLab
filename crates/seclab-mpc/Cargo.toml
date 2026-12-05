@@ -21,6 +21,18 @@ seclab-nodes.workspace = true
 seclab-runtime.workspace = true
 seclab-project.workspace = true
 seclab-engine.workspace = true
+# Reading `plugin.json` from the plugin folder (pure Rust).
+serde_json = "1"
+
+# `dladdr`, to find the plugin folder from the library's own path when the desktop host
+# simulator loads the macOS build (Linux reads /proc/self/maps and needs nothing).
+[target.'cfg(target_os = "macos")'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+# The folder test checks the parameter count against the patch's own mappings.
+seclab-nodes.workspace = true
+seclab-project.workspace = true
 
 [lints]
 workspace = true
