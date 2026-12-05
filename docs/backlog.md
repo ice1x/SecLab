@@ -1233,12 +1233,25 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
   Juno-60 Panel through `gen_ui.py` (kit widgets, explicit polarity) is byte-identical; CI also
   `cmp`s the shipped PNGs with the SDK's and with what `make_ui_kit.py` renders. Not yet seen
   on the device (000277)
-- [ ] 000281 — **Switches and menus for discrete parameters** — give the registry's stepped
+- [x] 000281 — **Switches and menus for discrete parameters** — give the registry's stepped
   parameters (waveform, filter kind, mode, sync, voice) their choice names, show them as the
   VST display text (so `host_sim` / `gen_ui.py` see `choice` / `bool` kinds and the MPC shows
   `Saw`, not `1.000`), and draw a Panel switch as the kit's toggle (bool) or 2–4-way segment
   buttons, a longer list as a knob with the menu overlay; `replacementStrings` for every discrete
   parameter. Golden against `gen_ui.py` as for 000280 🧪
+  **Done:** `seclab_core::Parameter` gained `choices` (`Parameter::choice`, `choice_label`;
+  omitted from serialized output when empty). The registry's 11 stepped parameters are choices
+  named next to their decoders — `waveform` Sine/Saw/Sqr/Tri, filter `kind` LP/HP/BP/Notch, noise
+  White/Pink, shelf Low/High, waveshaper Sat/Clip/Fold, LFO `sync` Off/On and `division`
+  1/1…1/16 — with a test that each name abbreviates what its decoder returns; ranges and
+  defaults unchanged. The MPC plugin's display shows the name, so the SDK's `host_sim` dumps
+  them as `choice` (`sync` as `bool`). Skins: a discrete control gets the menu overlay
+  (`knobUniMenu`, `faderUniMenu`, `sliderWithFocusMenu`); a Panel *switch* is a `toggle`
+  (bool) or `radio2`–`radio4` with captions, more than four stays a knob + menu;
+  `replacementStrings` for every discrete parameter shown; toggle / segment PNGs from the SDK
+  kit. Goldens: a dedicated switch patch (`tests/fixtures/switches.vbp`) and Juno-60 through
+  `gen_ui.py`, byte-identical; `host-sim.sh` now fails if a host_sim dump drifts from its
+  fixture `params.json` (`UPDATE_FIXTURES=1` rewrites). Not yet seen on the device (000277)
 
 **Maintaining the list:** mark `[x]` when done, do not reuse numbers; add new tasks at
 the end with a new global number (000182, …); split a large task into 🧩 subtasks with

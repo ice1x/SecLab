@@ -23,6 +23,13 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **Choices by name, and switches on the MPC (000281, Epic 17).** Parameters that pick from a
+  list (waveforms, filter types, noise colour, shelf side, waveshaper curve, LFO sync and note
+  division) now carry their position names in the node registry. The MPC shows the name instead
+  of a number and opens a list on double-tap; a Panel *switch* becomes an on/off toggle or two
+  to four segment buttons. Output is byte-identical to the MPC SDK's `gen_ui.py`. Values and
+  ranges are unchanged, so saved patches load as before.
+
 - **Knobs and faders on the MPC (000280, Epic 17).** An MPC export now draws each control the
   way the Panel does: film-strip knobs and faders from the MPC Plugin SDK's red UI kit, or the
   MPC's plain slider where the inspector says slider. Ranges centred on zero (detune, amounts)
