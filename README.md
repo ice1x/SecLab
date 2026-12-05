@@ -31,6 +31,10 @@ your DAW as its own instrument. A built-in **AI assistant** turns a plain-langua
 - **Export plugin** — name the patch and SecLab installs it as its own CLAP + VST3 + AU
   (macOS), a separate instrument in your DAW. Export as many as you like; re-exporting updates
   one. No compiler needed.
+- **Export for Akai MPC** *(experimental)* — the same patch as a plugin folder for the
+  standalone MPC (MPC OS 3.10.1+): touch-screen pages and Q-Links from the Panel, effects as
+  MPC Sample Knob FX. Checked with inMusic's SDK tools, not yet on hardware — see
+  [SecLab on the MPC](docs/mpc.md).
 - **AI assistant** — describe a sound, get a validated patch. Works with Anthropic, any
   OpenAI-compatible API, or a **local model** (Ollama, LM Studio, llama.cpp) with no key and
   nothing leaving your machine. API keys live in the OS keychain only.
@@ -62,6 +66,7 @@ Get the latest build from the **[Releases](https://github.com/ice1x/SecLab/relea
 | macOS (Apple Silicon, macOS 11+) | `SecLab-<version>-macOS-arm64.pkg` installer, or per-format zips |
 | Windows (x64) | `SecLab-<version>-Windows-x86_64.zip` — CLAP, VST3, standalone |
 | Linux (x86-64) | `SecLab-<version>-Linux-x86_64.zip` — CLAP, VST3, standalone |
+| Akai MPC (templates for *Export for MPC*) | `SecLab-<version>-MPC-templates.zip` — releases after 0.1.0-beta.1 |
 
 `SHA256SUMS.txt` on each release lists the checksums.
 
@@ -93,11 +98,13 @@ The VST3, AU and app load the CLAP at runtime, so always install the CLAP as wel
 Copy `seclab-plugin.clap` and `seclab-plugin.vst3` into your CLAP and VST3 folders — Windows:
 `C:\Program Files\Common Files\CLAP` and `…\VST3`; Linux: `~/.clap` and `~/.vst3` — and run
 `seclab-standalone` for the standalone editor. Builds are unsigned; Windows SmartScreen may warn
-on first launch (*More info → Run anyway*). Export plugin is macOS-only for now.
+on first launch (*More info → Run anyway*). Exporting CLAP/VST3/AU plugins is macOS-only for
+now; *Export for MPC* works on every OS.
 
 ## Getting started
 
 - [Build your first plugin](docs/first-plugin.md) — oscillator → filter → envelope → output.
+- [SecLab on the Akai MPC](docs/mpc.md) — export a patch for the standalone MPC (experimental).
 - [Node reference](docs/nodes.md) — every block, its ports and parameters.
 - Open **factory patches** in the left sidebar, switch between **Blocks** and **Panel** at the
   top left, and press **Export plugin** when a patch is ready.

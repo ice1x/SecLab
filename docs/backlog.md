@@ -1195,8 +1195,13 @@ hardware checks: the owner's MPC One gen 2 (treated as the 32-bit group until ve
 - [ ] 000277 — **Verify on hardware (owner's MPC One gen 2)** — install from USB/SD, load an
   instrument and an effect, Q-Links, presets, save + reload a project, CPU meter; record what the
   32-bit device actually sustains. Needs the owner's device
-- [ ] 000278 — **Docs** — "SecLab on the MPC" user guide (enable External Plugin Support, install,
+- [x] 000278 — **Docs** — "SecLab on the MPC" user guide (enable External Plugin Support, install,
   limits), README feature line (the `NOTICE` credit for the MPC Plugin SDK landed with 000273)
+  **Done:** `docs/mpc.md` — requirements (MPC OS 3.10.1+, Enhancements switches, MPC Sample's
+  own switch + SD Card Access), the export steps, how the Panel becomes the MPC UI, current
+  limits (sliders only, > 6 tabs, unmeasured 32-bit CPU, loud factory patches, no MIDI to
+  effects) and troubleshooting — all from the SDK's docs, marked experimental / not yet on
+  hardware; README feature line, download row and getting-started link
 - [ ] 000279 — **Minitaur default patch peaks above 0 dBFS** — the SDK's `host_sim` reports ~+0.1–0.3
   dBFS peaks (4–10 samples over 1.0 in 2 s) on a single held note of the default patch at every
   block size; the same patch plays in the CLAP. Trim the output level in `minitaur_patch()` (and
