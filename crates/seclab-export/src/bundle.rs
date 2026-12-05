@@ -139,6 +139,8 @@ pub enum ExportError {
     Plist(String),
     /// Re-signing a bundle failed.
     Sign(String),
+    /// The patch to export is not a valid patch document.
+    Patch(String),
 }
 
 impl std::fmt::Display for ExportError {
@@ -154,6 +156,7 @@ impl std::fmt::Display for ExportError {
             Self::Io(e) => write!(f, "file error: {e}"),
             Self::Plist(e) => write!(f, "bundle Info.plist: {e}"),
             Self::Sign(e) => write!(f, "code signing failed: {e}"),
+            Self::Patch(e) => write!(f, "the patch cannot be read: {e}"),
         }
     }
 }

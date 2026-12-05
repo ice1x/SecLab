@@ -10,6 +10,8 @@
 
 pub mod bundle;
 pub mod identity;
+pub mod mpc;
 
 pub use bundle::{export_plugin, ExportError, Exported, PluginDirs, Templates};
 pub use identity::PluginIdentity;
+pub use mpc::{export_mpc, MpcExported, MpcTemplates};

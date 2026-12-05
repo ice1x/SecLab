@@ -23,6 +23,12 @@ Two independent version numbers matter in this project:
 
 ### Added
 
+- **Export for MPC (000276, Epic 17).** The Export dialog has an "Akai MPC" option: name the
+  patch, pick the MPC's drive and the folder holding the MPC templates (from the release's
+  `SecLab-<version>-MPC-templates.zip`), and it writes a ready plugin folder into
+  `VST2 Plugins` — with the touch-screen UI, Q-Links and, for effects, the MPC Sample knobs.
+  Not yet tried on an MPC (000277).
+
 - **Effects as Knob FX on the MPC Sample (000274, Epic 17).** An effect patch's six most
   useful Panel controls are mapped to the MPC Sample's three knobs and their SHIFT layer, with
   short labels.
