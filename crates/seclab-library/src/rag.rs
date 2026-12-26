@@ -17,6 +17,7 @@ use crate::library::{kind, Library};
 fn patch_kinds(node: &Node) -> Vec<String> {
     node.properties
         .get("kinds")
+        .as_deref()
         .and_then(|v| v.as_array())
         .map(|arr| {
             arr.iter()
