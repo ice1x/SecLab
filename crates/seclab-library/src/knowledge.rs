@@ -378,11 +378,7 @@ impl Library {
             let rendered: Vec<String> = ports
                 .iter()
                 .map(|p| {
-                    let signal = p
-                        .properties
-                        .get("signal")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("");
+                    let signal = p.properties.get_str("signal").unwrap_or("");
                     format!("{}({signal})", p.body)
                 })
                 .collect();
@@ -399,6 +395,7 @@ impl Library {
                     let get = |key: &str| {
                         p.properties
                             .get(key)
+                            .as_deref()
                             .and_then(serde_json::Value::as_f64)
                             .unwrap_or(0.0)
                     };

@@ -79,8 +79,8 @@ fn stored_properties_round_trip() {
     let created = db.create_node(node).expect("create");
     let fetched = db.get_node(created.id).unwrap();
     assert_eq!(
-        fetched.properties.get("author").unwrap(),
-        &serde_json::json!("ice")
+        *fetched.properties.get("author").unwrap(),
+        serde_json::json!("ice")
     );
     assert_eq!(fetched.body, "notes");
 }
