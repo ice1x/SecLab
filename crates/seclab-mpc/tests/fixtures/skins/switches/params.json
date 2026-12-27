@@ -1,0 +1,24 @@
+{
+  "name": "Switches CI", "vendor": "SecLab CI", "uid": "SCs1", "uidInt": 1396929329, "version": 1000,
+  "isInstrument": true, "numInputs": 0, "numOutputs": 2, "numPrograms": 1,
+  "programs": ["Switches CI"],
+  "params": [
+    {"index": 0, "id": null, "name": "Noi Kind", "label": "", "display": "White", "default": 0.0, "automatable": true, "kind": "choice", "choices": ["White", "Pink"]},
+    {"index": 1, "id": null, "name": "Noi Level", "label": "", "display": "0.500", "default": 0.5, "automatable": true, "kind": "float", "choices": []},
+    {"index": 2, "id": null, "name": "Shape", "label": "", "display": "Sat", "default": 0.0, "automatable": true, "kind": "choice", "choices": ["Sat", "Clip", "Fold"]},
+    {"index": 3, "id": null, "name": "Drive", "label": "", "display": "2.00", "default": 0.0954774, "automatable": true, "kind": "float", "choices": []},
+    {"index": 4, "id": null, "name": "Wav Level", "label": "", "display": "0.800", "default": 0.8, "automatable": true, "kind": "float", "choices": []},
+    {"index": 5, "id": null, "name": "Mode", "label": "", "display": "Low", "default": 0.0, "automatable": true, "kind": "choice", "choices": ["Low", "High"]},
+    {"index": 6, "id": null, "name": "She Freq", "label": "", "display": "1000.0", "default": 0.049049, "automatable": true, "kind": "float", "choices": []},
+    {"index": 7, "id": null, "name": "Gain", "label": "", "display": "0.00", "default": 0.5, "automatable": true, "kind": "float", "choices": []},
+    {"index": 8, "id": null, "name": "Biq Kind", "label": "", "display": "LP", "default": 0.0, "automatable": true, "kind": "choice", "choices": ["LP", "HP", "BP", "Notch"]},
+    {"index": 9, "id": null, "name": "Cutoff", "label": "", "display": "1000.0", "default": 0.049049, "automatable": true, "kind": "float", "choices": []},
+    {"index": 10, "id": null, "name": "Q", "label": "", "display": "0.71", "default": 0.0613131, "automatable": true, "kind": "float", "choices": []},
+    {"index": 11, "id": null, "name": "Waveform", "label": "", "display": "Sine", "default": 0.0, "automatable": true, "kind": "choice", "choices": ["Sine", "Saw", "Sqr", "Tri"]},
+    {"index": 12, "id": null, "name": "Sync", "label": "", "display": "Off", "default": 0.0, "automatable": true, "kind": "bool", "choices": ["Off", "On"]},
+    {"index": 13, "id": null, "name": "Lfo Freq", "label": "", "display": "2.00", "default": 0.039808, "automatable": true, "kind": "float", "choices": []},
+    {"index": 14, "id": null, "name": "Bpm", "label": "", "display": "120.00", "default": 0.357143, "automatable": true, "kind": "float", "choices": []},
+    {"index": 15, "id": null, "name": "Division", "label": "", "display": "1/4", "default": 0.5, "automatable": true, "kind": "choice", "choices": ["1/1", "1/2", "1/4", "1/8", "1/16"]},
+    {"index": 16, "id": null, "name": "Channel", "label": "", "display": "0.000", "default": 0.0, "automatable": true, "kind": "float", "choices": []}
+  ]
+}
